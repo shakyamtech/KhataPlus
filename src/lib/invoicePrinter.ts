@@ -362,7 +362,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
           <div class="shop-meta">
             ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
             ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
-            ${shop.pan ? `<div>PAN / VAT: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
+            ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
             <div style="font-weight:600; margin-top:3px;">${escapeHtml(invoiceTitle)}</div>
           </div>
         </div>
@@ -422,6 +422,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
         ${data.note && !data.note.toLowerCase().startsWith("discount given:") ? `<div style="font-size:11.5px; color:#4b5563; margin-bottom:12px; font-style:italic;">Note: ${escapeHtml(data.note)}</div>` : ""}
 
         <div class="receipt-footer">
+          ${shop.is_vat_registered ? `<div style="font-size:10.5px; font-weight:600; color:#374151; margin-bottom:4px;">Inclusive of 13% VAT (मूल्य अभिवृद्धि कर सहित)</div>` : ""}
           <div class="footer-highlight">Thank you for shopping with us!</div>
           <div>Please visit again</div>
           <div class="brand-tag">Powered by KhataPlus</div>
