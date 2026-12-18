@@ -1466,7 +1466,8 @@ export const PartiesPage = ({ type }: { type: "customer" | "supplier" }) => {
           vatAmount: e.vat_amount,
           note: e.note,
           invoiceType: e.invoice_type,
-          preparedBy: (e as any).prepared_by || (user?.displayName) || shop.owner_name || null
+          preparedBy: (e as any).prepared_by || (user?.displayName) || shop.owner_name || null,
+          isCopy: true
         });
         return;
       } else {

@@ -51,6 +51,8 @@ export interface SaleInvoiceData {
   isVatInvoice?: boolean;
   invoiceType?: "tax_invoice" | "abbreviated" | string;
   preparedBy?: string | null;
+  isCopy?: boolean;
+  printCount?: number;
 }
 
 /**
@@ -107,6 +109,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
   const customerName = customer.name || "Walk-in";
   const customerPhone = customer.phone || "";
   const preparedByName = (data.preparedBy || shop.owner_name || "").trim();
+  const isCopyPrint = Boolean(data.isCopy || (data.printCount !== undefined && data.printCount > 1));
 
   let body = "";
 
@@ -170,7 +173,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
         <div class="a4-top-meta">
           <div class="a4-vat-tag">VAT No : <strong>${escapeHtml(shop.pan || "N/A")}</strong></div>
           <div class="a4-title-center">TAX INVOICE</div>
-          <div class="a4-copy-tag">Customer Copy</div>
+          <div class="a4-copy-tag">${isCopyPrint ? "COPY OF ORIGINAL" : "Customer Copy"}</div>
         </div>
 
         <div class="a4-boxes-grid">
@@ -355,6 +358,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
       <div class="receipt-card">
         <div class="shop-header">
           <div class="shop-title">${escapeHtml(shop.name)}</div>
+          ${isCopyPrint ? `<div style="text-align:center; font-size:11px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:2px 8px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
           <div class="shop-meta">
             ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
             ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}

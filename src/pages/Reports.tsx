@@ -994,7 +994,9 @@ const Reports = () => {
         isVatInvoice: isTaxInv,
         invoiceType: s.invoice_type || (isTaxInv ? "tax_invoice" : undefined),
         note: s.note,
-        preparedBy: s.prepared_by || (user?.displayName) || shopInfo.owner_name || null
+        preparedBy: s.prepared_by || (user?.displayName) || shopInfo.owner_name || null,
+        isCopy: true,
+        printCount: Number(s.print_count || 1) + 1
       });
     } catch (err: any) {
       console.error(err);

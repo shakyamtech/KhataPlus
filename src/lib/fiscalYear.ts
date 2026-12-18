@@ -205,35 +205,51 @@ export function adToBsDateParts(dateStrOrDate?: string | Date | null): { year: n
 
 /**
  * Computes the Nepali Fiscal Year info for a given Date.
+ * Uses exact Bikram Sambat (BS) month lookup (Shrawan = monthIndex 3)
+ * so July 16 vs July 17 transitions are always accurate.
  */
 export function getFiscalYearInfo(date: Date = new Date()): FiscalYearInfo {
   const d = date instanceof Date && !isNaN(date.getTime()) ? date : new Date();
-  const adYear = d.getFullYear();
-  const adMonth = d.getMonth() + 1; // 1-12
-  const adDay = d.getDate();
+  const bsParts = adToBsDateParts(d);
 
-  // In Nepal, Shrawan 1 typically falls around July 16/17.
-  // Before July 16, the fiscal year belongs to the previous BS year.
-  const isAfterShrawan1 = adMonth > 7 || (adMonth === 7 && adDay >= 16);
-  const adStartYear = isAfterShrawan1 ? adYear : adYear - 1;
-  const adEndYear = adStartYear + 1;
+  let bsStartYear: number;
+  if (bsParts) {
+    // BS months: 0=Baisakh, 1=Jestha, 2=Ashad, 3=Shrawan ... 11=Chaitra
+    bsStartYear = bsParts.monthIndex >= 3 ? bsParts.year : bsParts.year - 1;
+  } else {
+    const adYear = d.getFullYear();
+    const adMonth = d.getMonth() + 1;
+    const adDay = d.getDate();
+    const isAfterShrawan1 = adMonth > 7 || (adMonth === 7 && adDay >= 16);
+    bsStartYear = (isAfterShrawan1 ? adYear : adYear - 1) + 57;
+  }
 
-  const bsStartYear = adStartYear + 57;
   const bsEndYear = bsStartYear + 1;
-
   const bsStartShort = bsStartYear % 100;
   const bsEndShort = bsEndYear % 100;
 
   const shortCode = `${String(bsStartShort).padStart(2, "0")}/${String(bsEndShort).padStart(2, "0")}`;
   const labelEn = `FY ${bsStartYear}/${String(bsEndShort).padStart(2, "0")}`;
-  
+
   const nepStartYear = toNepaliDigits(bsStartYear);
   const nepEndShort = toNepaliDigits(String(bsEndShort).padStart(2, "0"));
   const labelNp = `आ.व. ${nepStartYear}/${nepEndShort}`;
   const fullLabel = `${labelNp} (${labelEn})`;
 
-  const startDate = new Date(adStartYear, 6, 16, 0, 0, 0, 0); // Month index 6 = July
-  const endDate = new Date(adEndYear, 6, 15, 23, 59, 59, 999);
+  const shrawan1Ad = bsToAdDateString(bsStartYear, 3, 1);
+  const nextShrawan1Ad = bsToAdDateString(bsEndYear, 3, 1);
+
+  const startDate = shrawan1Ad
+    ? new Date(`${shrawan1Ad}T00:00:00`)
+    : new Date(bsStartYear - 57, 6, 16, 0, 0, 0, 0);
+
+  let endDate: Date;
+  if (nextShrawan1Ad) {
+    const nextStart = new Date(`${nextShrawan1Ad}T00:00:00`);
+    endDate = new Date(nextStart.getTime() - 1);
+  } else {
+    endDate = new Date(bsEndYear - 57, 6, 15, 23, 59, 59, 999);
+  }
 
   return {
     bsStartYear,

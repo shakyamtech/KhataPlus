@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { format } from "date-fns";
 import { db } from "@/lib/firebase";
-import { collection, doc, query, where, getDocs, setDoc, writeBatch, increment } from "firebase/firestore";
+import { collection, doc, query, where, getDocs, setDoc, writeBatch, increment, runTransaction } from "firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { PageHeader } from "@/components/PageHeader";
 import { Card } from "@/components/ui/card";
@@ -20,7 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { useBarcodeScanner } from "@/hooks/useBarcodeScanner";
-import { formatNepaliDate, NEPALI_MONTHS, getDaysInBSMonth, bsToAdDateString, adToBsDateParts } from "@/lib/fiscalYear";
+import { formatNepaliDate, NEPALI_MONTHS, getDaysInBSMonth, bsToAdDateString, adToBsDateParts, getFiscalYearInfo } from "@/lib/fiscalYear";
 import { CameraBarcodeScannerModal } from "@/components/CameraBarcodeScannerModal";
 import { AnimatedCartIcon } from "@/components/AnimatedCartIcon";
 import { PaymentMethodIcon } from "@/components/PaymentMethodIcon";
@@ -825,149 +825,182 @@ const POS = () => {
 
       let prefix = "BILL-";
       let suffix = "";
-      let counterField = "bill_next_no";
-      let currentNo = 1;
+      let counterField: "tax_invoice_next_no" | "abbreviated_next_no" | "bill_next_no" = "bill_next_no";
 
       if (isVatInvoice) {
         prefix = shop.tax_invoice_prefix ?? "TAX-";
         suffix = shop.tax_invoice_suffix ?? "";
         counterField = "tax_invoice_next_no";
-        currentNo = Number(shop.tax_invoice_next_no ?? 1);
       } else if (isAbbreviated) {
         prefix = shop.abbreviated_prefix ?? "ABB-";
         suffix = shop.abbreviated_suffix ?? "";
         counterField = "abbreviated_next_no";
-        currentNo = Number(shop.abbreviated_next_no ?? 1);
       } else {
         prefix = shop.bill_prefix ?? "BILL-";
         suffix = shop.bill_suffix ?? "";
         counterField = "bill_next_no";
-        currentNo = Number(shop.bill_next_no ?? 1);
       }
 
-      if (isNaN(currentNo) || currentNo < 1) currentNo = 1;
-      const formattedNum = String(currentNo).padStart(4, "0");
-      const generatedBillNo = `${prefix}${formattedNum}${suffix}`;
-
-      const batch = writeBatch(db);
       const saleRef = doc(collection(db, "sales"));
       const effectivePaidMode = paymentMode === "credit" ? (paid > 0 ? partialMode : "credit") : paymentMode;
       const effectiveDate = billDate
         ? new Date(`${billDate}T12:00:00`).toISOString()
         : new Date().toISOString();
-      
+      const saleDateObj = new Date(effectiveDate);
+      const fyInfo = getFiscalYearInfo(saleDateObj);
+      const fyKey = fyInfo.shortCode; // e.g. "83/84"
+      const fyLabel = `${fyInfo.bsStartYear}/${String(fyInfo.bsEndYear % 100).padStart(2, "0")}`;
+      const billDateBs = formatNepaliDate(saleDateObj);
+
       const selectedCustomer = customerId !== "walk-in" ? customers.find((c: any) => c.id === customerId) : null;
       const customerName = selectedCustomer?.name || (customerId === "walk-in" ? null : null);
 
-      batch.set(saleRef, {
-        id: saleRef.id,
-        bill_no: generatedBillNo,
-        bill_sequence: currentNo,
-        user_id: user!.uid,
-        customer_id: customerId === "walk-in" ? null : customerId,
-        customer_name: customerName,
-        payment_mode: paymentMode,
-        paid_via: paymentMode === "credit" && paid > 0 ? partialMode : null,
-        amount_paid: paid,
-        subtotal: subtotal,
-        discount: discountNum,
-        discount_percent: discountType === "percent" ? typedDiscount : null,
-        discount_type: discountType,
-        total: total,
-        cost_total: costTotal,
-        note: discountNum > 0
-          ? (discountType === "percent" ? `Discount given: ${typedDiscount}% (Rs. ${discountNum})` : `Discount given: Rs. ${discountNum}`)
-          : null,
-        invoice_type: invoiceType,
-        buyer_pan: isVatInvoice ? (buyerPan.trim() || null) : null,
-        buyer_address: isVatInvoice ? (buyerAddress.trim() || null) : null,
-        non_taxable_amount: nonTaxableAmount,
-        taxable_amount: taxableAmount,
-        vat_amount: vatAmount,
-        prepared_by: currentStaff ? currentStaff.name : (shop.owner_name || user?.displayName || null),
-        billed_by_name: currentStaff?.name || user?.displayName || "Admin",
-        billed_by_id: currentStaff?.id || user?.uid,
-        billed_by_role: currentStaff?.role || "owner",
-        created_at: effectiveDate
-      });
+      const generatedBillNo = await runTransaction(db, async (tx) => {
+        const profileRef = doc(db, "profiles", user!.uid);
+        const profileSnap = await tx.get(profileRef);
+        const profileData = profileSnap.exists() ? profileSnap.data() : {};
 
-      // Increment profile sequence counter
-      batch.set(doc(db, "profiles", user!.uid), {
-        [counterField]: currentNo + 1
-      }, { merge: true });
+        const fySequences = (profileData.invoice_sequences as Record<string, Record<string, number>> | undefined) || {};
+        const fySeq = fySequences[fyKey] || {};
+        const activeFy = profileData.active_invoice_fy as string | undefined;
 
-      for (const si of finalSaleItems) {
-        const itemRef = doc(collection(db, "sale_items"));
-        batch.set(itemRef, {
-          id: itemRef.id,
-          sale_id: saleRef.id,
-          ...si
-        });
-      }
+        let currentNo: number;
+        if (fySeq[counterField] !== undefined) {
+          currentNo = Number(fySeq[counterField]);
+        } else if (!activeFy || activeFy === fyKey) {
+          // First migration into FY-scoped sequences: preserve current counter for active FY
+          currentNo = Number(profileData[counterField] ?? shop[counterField] ?? 1);
+        } else {
+          // New Fiscal Year started (Shrawan 1): auto-reset sequence to 1
+          currentNo = 1;
+        }
 
-      for (const item of itemsToSend) {
-        const pRef = doc(db, "products", item.product_id);
-        batch.update(pRef, {
-          stock_qty: increment(-item.qty)
-        });
-      }
+        if (isNaN(currentNo) || currentNo < 1) currentNo = 1;
+        const formattedNum = String(currentNo).padStart(4, "0");
+        const nextBillNo = `${prefix}${formattedNum}${suffix}`;
 
-      for (const [batchId, remQty] of batchUpdates.entries()) {
-        const bRef = doc(db, "product_batches", batchId);
-        batch.update(bRef, { remaining_qty: remQty });
-      }
-
-      if (paid > 0) {
-        const cashRef = doc(collection(db, "cash_transactions"));
-        batch.set(cashRef, {
-          id: cashRef.id,
+        tx.set(saleRef, {
+          id: saleRef.id,
+          bill_no: nextBillNo,
+          bill_sequence: currentNo,
+          fiscal_year: fyLabel,
+          fiscal_year_code: fyKey,
+          bill_date_bs: billDateBs,
+          print_count: 1,
           user_id: user!.uid,
-          direction: "in",
-          amount: paid,
-          category: "sales",
-          payment_mode: effectivePaidMode,
-          note: paymentMode === "credit" 
-            ? `Partial payment (${partialMode.toUpperCase()}) for Sale #${generatedBillNo}` 
-            : `Sale #${generatedBillNo}`,
-          reference_id: saleRef.id,
+          customer_id: customerId === "walk-in" ? null : customerId,
+          customer_name: customerName,
+          payment_mode: paymentMode,
+          paid_via: paymentMode === "credit" && paid > 0 ? partialMode : null,
+          amount_paid: paid,
+          subtotal: subtotal,
+          discount: discountNum,
+          discount_percent: discountType === "percent" ? typedDiscount : null,
+          discount_type: discountType,
+          total: total,
+          cost_total: costTotal,
+          note: discountNum > 0
+            ? (discountType === "percent" ? `Discount given: ${typedDiscount}% (Rs. ${discountNum})` : `Discount given: Rs. ${discountNum}`)
+            : null,
+          invoice_type: invoiceType,
+          buyer_pan: isVatInvoice ? (buyerPan.trim() || null) : null,
+          buyer_address: isVatInvoice ? (buyerAddress.trim() || null) : null,
+          non_taxable_amount: nonTaxableAmount,
+          taxable_amount: taxableAmount,
+          vat_amount: vatAmount,
+          prepared_by: currentStaff ? currentStaff.name : (shop.owner_name || user?.displayName || null),
+          billed_by_name: currentStaff?.name || user?.displayName || "Admin",
+          billed_by_id: currentStaff?.id || user?.uid,
+          billed_by_role: currentStaff?.role || "owner",
           created_at: effectiveDate
         });
-      }
 
-      if (customerId !== "walk-in") {
-        const ledgerRef1 = doc(collection(db, "ledger_entries"));
-        batch.set(ledgerRef1, {
-          id: ledgerRef1.id,
-          user_id: user!.uid,
-          party_id: customerId,
-          party_type: "customer",
-          entry_type: "sale",
-          amount: total,
-          note: `Sale #${generatedBillNo}`,
-          reference_id: saleRef.id,
-          created_at: effectiveDate
-        });
+        // Atomically advance FY-scoped and legacy profile sequence counters
+        tx.set(profileRef, {
+          active_invoice_fy: fyKey,
+          [counterField]: currentNo + 1,
+          invoice_sequences: {
+            ...fySequences,
+            [fyKey]: {
+              ...fySeq,
+              [counterField]: currentNo + 1
+            }
+          }
+        }, { merge: true });
+
+        for (const si of finalSaleItems) {
+          const itemRef = doc(collection(db, "sale_items"));
+          tx.set(itemRef, {
+            id: itemRef.id,
+            sale_id: saleRef.id,
+            ...si
+          });
+        }
+
+        for (const item of itemsToSend) {
+          const pRef = doc(db, "products", item.product_id);
+          tx.update(pRef, {
+            stock_qty: increment(-item.qty)
+          });
+        }
+
+        for (const [batchId, remQty] of batchUpdates.entries()) {
+          const bRef = doc(db, "product_batches", batchId);
+          tx.update(bRef, { remaining_qty: remQty });
+        }
 
         if (paid > 0) {
-          const ledgerRef2 = doc(collection(db, "ledger_entries"));
-          batch.set(ledgerRef2, {
-            id: ledgerRef2.id,
+          const cashRef = doc(collection(db, "cash_transactions"));
+          tx.set(cashRef, {
+            id: cashRef.id,
             user_id: user!.uid,
-            party_id: customerId,
-            party_type: "customer",
-            entry_type: "payment_in",
-            payment_mode: effectivePaidMode,
+            direction: "in",
             amount: paid,
+            category: "sales",
+            payment_mode: effectivePaidMode,
             note: paymentMode === "credit"
-              ? `Partial payment via ${partialMode.toUpperCase()} for sale #${generatedBillNo}`
-              : `Payment for sale #${generatedBillNo}`,
+              ? `Partial payment (${partialMode.toUpperCase()}) for Sale #${nextBillNo}`
+              : `Sale #${nextBillNo}`,
             reference_id: saleRef.id,
             created_at: effectiveDate
           });
         }
-      }
 
-      await batch.commit();
+        if (customerId !== "walk-in") {
+          const ledgerRef1 = doc(collection(db, "ledger_entries"));
+          tx.set(ledgerRef1, {
+            id: ledgerRef1.id,
+            user_id: user!.uid,
+            party_id: customerId,
+            party_type: "customer",
+            entry_type: "sale",
+            amount: total,
+            note: `Sale #${nextBillNo}`,
+            reference_id: saleRef.id,
+            created_at: effectiveDate
+          });
+
+          if (paid > 0) {
+            const ledgerRef2 = doc(collection(db, "ledger_entries"));
+            tx.set(ledgerRef2, {
+              id: ledgerRef2.id,
+              user_id: user!.uid,
+              party_id: customerId,
+              party_type: "customer",
+              entry_type: "payment_in",
+              payment_mode: effectivePaidMode,
+              amount: paid,
+              note: paymentMode === "credit"
+                ? `Partial payment via ${partialMode.toUpperCase()} for sale #${nextBillNo}`
+                : `Payment for sale #${nextBillNo}`,
+              reference_id: saleRef.id,
+              created_at: effectiveDate
+            });
+          }
+        }
+
+        return nextBillNo;
+      });
 
       toast.success(`Sale complete — ${fmt(total)} (${generatedBillNo})`);
       
