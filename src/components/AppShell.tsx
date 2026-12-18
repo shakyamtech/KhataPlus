@@ -976,15 +976,15 @@ export const AppShell = () => {
         const isPro = subscription?.isPro ?? false;
         const isExpired = subscription?.isExpired ?? false;
 
-        let ringClass = "ring-2 ring-cyan-500/90 hover:ring-cyan-400 focus:ring-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.35)]";
-        let fallbackClass = "bg-gradient-to-br from-cyan-500/20 via-primary/30 to-teal-400/15 text-cyan-600 dark:text-cyan-400 font-bold text-sm uppercase";
+        let ringClass = "ring-2 ring-primary/80 hover:ring-primary focus:ring-primary shadow-sm";
+        let fallbackClass = "bg-primary/10 text-primary font-bold text-sm uppercase";
 
         if (isPro) {
-            ringClass = "ring-2 ring-amber-500/90 hover:ring-amber-400 focus:ring-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.35)]";
-            fallbackClass = "bg-gradient-to-br from-amber-500/20 via-primary/30 to-amber-400/15 text-amber-700 dark:text-amber-400 font-bold text-sm uppercase";
+            ringClass = "ring-2 ring-amber-500/90 hover:ring-amber-400 focus:ring-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.28)]";
+            fallbackClass = "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 font-bold text-sm uppercase";
         } else if (isExpired) {
-            ringClass = "ring-2 ring-rose-500/80 hover:ring-rose-400 focus:ring-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.3)]";
-            fallbackClass = "bg-gradient-to-br from-rose-500/20 via-primary/30 to-rose-400/15 text-rose-600 dark:text-rose-400 font-bold text-sm uppercase";
+            ringClass = "ring-2 ring-rose-500/80 hover:ring-rose-400 focus:ring-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.28)]";
+            fallbackClass = "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 font-bold text-sm uppercase";
         }
 
         return (
@@ -1245,18 +1245,18 @@ export const AppShell = () => {
                 <div className="p-3 border-t border-sidebar-border mt-auto space-y-2.5">
                     <button
                         onClick={() => setInstallModalOpen(true)}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground border border-sidebar-border/40 text-xs font-semibold transition-all group shadow-xs hover:border-primary/40"
+                        className="w-full flex items-center justify-between p-2.5 rounded-xl bg-sidebar-accent/50 hover:bg-sidebar-accent text-sidebar-foreground border border-sidebar-border/40 text-xs font-semibold transition-all group shadow-xs hover:border-sidebar-primary/40"
                     >
                         <div className="flex items-center gap-2">
-                            <div className="p-1.5 rounded-lg bg-primary/20 text-primary group-hover:scale-110 transition-transform">
+                            <div className="p-1.5 rounded-lg bg-sidebar-primary/20 text-sidebar-primary group-hover:scale-110 transition-transform">
                                 <Smartphone className="h-3.5 w-3.5" />
                             </div>
                             <span>{lang === "NEP" ? "मोबाइल एप (QR)" : "Get Mobile App"}</span>
                         </div>
-                        <QrCode className="h-4 w-4 text-sidebar-foreground/60 group-hover:text-primary transition-colors" />
+                        <QrCode className="h-4 w-4 text-sidebar-foreground/70 group-hover:text-sidebar-primary transition-colors" />
                     </button>
-                    <div className="pt-2 px-1 flex items-center justify-between text-[11px] text-sidebar-foreground/50 border-t border-sidebar-border/30 select-none">
-                        <div className="flex items-center gap-1.5 font-bold tracking-tight text-primary/80">
+                    <div className="pt-2 px-1 flex items-center justify-between text-[11px] text-sidebar-foreground/70 border-t border-sidebar-border/30 select-none">
+                        <div className="flex items-center gap-1.5 font-bold tracking-tight text-sidebar-primary">
                             <BookText className="h-3.5 w-3.5" />
                             <span>KhataPlus</span>
                         </div>
