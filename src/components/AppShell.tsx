@@ -980,11 +980,11 @@ export const AppShell = () => {
         let fallbackClass = "bg-gradient-to-br from-cyan-500/20 via-primary/30 to-teal-400/15 text-cyan-600 dark:text-cyan-400 font-bold text-sm uppercase";
 
         if (isPro) {
-            ringClass = "ring-2 ring-amber-400/90 hover:ring-amber-400 focus:ring-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.35)]";
-            fallbackClass = "bg-gradient-to-br from-amber-500/20 via-primary/30 to-amber-400/15 text-amber-400 font-bold text-sm uppercase";
+            ringClass = "ring-2 ring-amber-500/90 hover:ring-amber-400 focus:ring-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.35)]";
+            fallbackClass = "bg-gradient-to-br from-amber-500/20 via-primary/30 to-amber-400/15 text-amber-700 dark:text-amber-400 font-bold text-sm uppercase";
         } else if (isExpired) {
             ringClass = "ring-2 ring-rose-500/80 hover:ring-rose-400 focus:ring-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.3)]";
-            fallbackClass = "bg-gradient-to-br from-rose-500/20 via-primary/30 to-rose-400/15 text-rose-500 font-bold text-sm uppercase";
+            fallbackClass = "bg-gradient-to-br from-rose-500/20 via-primary/30 to-rose-400/15 text-rose-600 dark:text-rose-400 font-bold text-sm uppercase";
         }
 
         return (
