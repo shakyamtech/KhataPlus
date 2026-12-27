@@ -39,6 +39,7 @@ export interface ShopInfo {
     | "transport_logistics" // ९. ढुवानी, यातायात तथा कुरियर सेवा (२%)
     | "manufacturing";      // १०. उत्पादन, प्रशोधन तथा साना घरेलु उद्योग
   entity_type?: "proprietorship" | "pvt_ltd";
+  marital_status?: "single" | "married";
   barcode_scan_sound?: "sweet_ding" | "sweet_bell" | "classic_beep" | "supermarket_chime" | "mute";
   default_profit_margin?: number;
   books_locked_until?: string | null;

@@ -111,7 +111,7 @@ const BalanceSheet = ({ hideHeader, onNavigateToTrial }: BalanceSheetProps = {})
         getAccounts(user.uid),
         getDocs(vQ),
         getDocs(suppQ),
-        getDocs(custSnap ? custQ : custQ),
+        getDocs(custQ),
         getDocs(purQ),
         getShopInfo()
       ]);

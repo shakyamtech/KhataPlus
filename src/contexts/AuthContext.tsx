@@ -29,6 +29,8 @@ type AuthCtx = {
   session: any | null; // Kept for backwards compatibility
   loading: boolean;
   onlineUsers: Set<string>; // Kept for backwards compatibility
+  currentStaff: StaffMember | null;
+  staffRole: StaffRole | "owner";
   isStaff: boolean;
   isStaffAccount: boolean;
   canSwitchToOwner: boolean;
