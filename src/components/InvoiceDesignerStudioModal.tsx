@@ -482,13 +482,57 @@ export function InvoiceDesignerStudioModal({ open, onOpenChange }: InvoiceDesign
                 className="w-[300px] bg-white text-slate-900 rounded-xl shadow-lg p-4 text-[10.5px] space-y-2.5 border"
                 style={{ fontFamily: FONT_CSS[fontStyle] }}
               >
-                <div className="text-center border-b border-dashed pb-2">
-                  {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(44, logoPx) }} className="object-contain mx-auto mb-1" />}
-                  <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
-                  <div className="text-[9.5px] text-slate-600">{shopAddress}</div>
-                  <div className="text-[9.5px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
-                  <div className="font-semibold text-[10px] mt-1">संक्षिप्त कर बिजक</div>
-                </div>
+                {layout === "modern" ? (
+                  <div className="rounded-lg p-3 text-center text-white" style={{ backgroundColor: accentColor }}>
+                    {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(44, logoPx) }} className="object-contain mx-auto mb-1 bg-white rounded p-0.5" />}
+                    <div className="font-bold text-sm">{shopName}</div>
+                    <div className="text-[9.5px] opacity-90">{shopAddress}</div>
+                    <div className="text-[9.5px] opacity-90">VAT No: <strong>{shopPan}</strong></div>
+                    <div className="font-semibold text-[10px] mt-1">संक्षिप्त कर बिजक</div>
+                  </div>
+                ) : layout === "minimal" ? (
+                  <div className="border-l-4 pl-2.5 text-left pb-1" style={{ borderColor: accentColor }}>
+                    {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(40, logoPx) }} className="object-contain mb-1" />}
+                    <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
+                    <div className="text-[9.5px] text-slate-600">{shopAddress}</div>
+                    <div className="text-[9.5px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+                    <div className="font-semibold text-[10px] mt-1">संक्षिप्त कर बिजक</div>
+                  </div>
+                ) : layout === "boxed" ? (
+                  <div className="text-center border-2 rounded-lg p-2.5" style={{ borderColor: accentColor }}>
+                    {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(44, logoPx) }} className="object-contain mx-auto mb-1" />}
+                    <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
+                    <div className="text-[9.5px] text-slate-600">{shopAddress}</div>
+                    <div className="text-[9.5px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+                    <div className="font-semibold text-[10px] mt-1">संक्षिप्त कर बिजक</div>
+                  </div>
+                ) : layout === "stripe" ? (
+                  <div className="text-center border-t-8 pt-2 pb-1 border-b border-dashed" style={{ borderTopColor: accentColor }}>
+                    {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(44, logoPx) }} className="object-contain mx-auto mb-1" />}
+                    <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
+                    <div className="text-[9.5px] text-slate-600">{shopAddress}</div>
+                    <div className="text-[9.5px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+                    <div className="font-semibold text-[10px] mt-1">संक्षिप्त कर बिजक</div>
+                  </div>
+                ) : layout === "corner" ? (
+                  <div className="text-center border-b-2 pb-2" style={{ borderColor: accentColor }}>
+                    {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(44, logoPx) }} className="object-contain mx-auto mb-1" />}
+                    <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
+                    <div className="text-[9.5px] text-slate-600">{shopAddress}</div>
+                    <div className="text-[9.5px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+                    <div className="inline-block px-2 py-0.5 rounded text-[9.5px] font-bold text-white mt-1.5" style={{ backgroundColor: accentColor }}>
+                      संक्षिप्त कर बिजक
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center border-b border-dashed pb-2">
+                    {logoUrl && <img src={logoUrl} alt="Logo" style={{ height: Math.min(44, logoPx) }} className="object-contain mx-auto mb-1" />}
+                    <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
+                    <div className="text-[9.5px] text-slate-600">{shopAddress}</div>
+                    <div className="text-[9.5px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+                    <div className="font-semibold text-[10px] mt-1">संक्षिप्त कर बिजक</div>
+                  </div>
+                )}
                 <div className="flex justify-between text-[9.5px]">
                   <span>Bill: <strong>#ABB-0001</strong></span>
                   <span>2083/09/12 BS</span>

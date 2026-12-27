@@ -443,11 +443,75 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
       `).join("")
       : `<tr><td colspan="5" style="text-align:center; padding:12px; color:#6b7280;">General Sale</td></tr>`;
 
-    body = `
-      <div class="receipt-card"${fontFamilyCss ? ` style="font-family:${fontFamilyCss};"` : ""}>
+  const receiptHeaderHtml = layoutStyle === "modern"
+    ? `
+        <div class="shop-header" style="background:${escapeHtml(accentColor || "#0f2b66")}; color:#fff; padding:10px 8px; border-radius:6px; margin-bottom:8px;">
+          ${logoHtmlReceipt}
+          <div class="shop-title" style="color:#fff;">${escapeHtml(shop.name)}</div>
+          ${isCopyPrint ? `<div style="text-align:center; font-size:10px; font-weight:700; letter-spacing:0.8px; border:1px dashed #fff; padding:1px 6px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
+          <div class="shop-meta" style="color:rgba(255,255,255,0.92);">
+            ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
+            <div style="font-weight:700; margin-top:3px;">${escapeHtml(invoiceTitle)}</div>
+          </div>
+        </div>`
+    : layoutStyle === "minimal"
+      ? `
+        <div class="shop-header" style="border-left:4px solid ${escapeHtml(accentColor || "#0f2b66")}; padding-left:8px; text-align:left; margin-bottom:8px;">
+          ${logoHtmlReceipt ? `<div style="margin-bottom:4px;">${logoHtmlReceipt}</div>` : ""}
+          <div class="shop-title" style="color:${escapeHtml(accentColor || "#111827")}; text-align:left;">${escapeHtml(shop.name)}</div>
+          ${isCopyPrint ? `<div style="font-size:10px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:1px 6px; margin:4px 0; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
+          <div class="shop-meta" style="text-align:left;">
+            ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
+            <div style="font-weight:600; margin-top:3px;">${escapeHtml(invoiceTitle)}</div>
+          </div>
+        </div>`
+      : layoutStyle === "boxed"
+        ? `
+        <div class="shop-header" style="border:2px solid ${escapeHtml(accentColor || "#0f2b66")}; border-radius:6px; padding:8px; margin-bottom:8px;">
+          ${logoHtmlReceipt}
+          <div class="shop-title" style="color:${escapeHtml(accentColor || "#111827")};">${escapeHtml(shop.name)}</div>
+          ${isCopyPrint ? `<div style="text-align:center; font-size:10px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:1px 6px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
+          <div class="shop-meta">
+            ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
+            <div style="font-weight:600; margin-top:3px;">${escapeHtml(invoiceTitle)}</div>
+          </div>
+        </div>`
+        : layoutStyle === "stripe"
+          ? `
+        <div class="shop-header" style="border-top:6px solid ${escapeHtml(accentColor || "#0f2b66")}; padding-top:8px; margin-bottom:8px;">
+          ${logoHtmlReceipt}
+          <div class="shop-title" style="color:${escapeHtml(accentColor || "#111827")};">${escapeHtml(shop.name)}</div>
+          ${isCopyPrint ? `<div style="text-align:center; font-size:10px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:1px 6px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
+          <div class="shop-meta">
+            ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
+            <div style="font-weight:600; margin-top:3px;">${escapeHtml(invoiceTitle)}</div>
+          </div>
+        </div>`
+          : layoutStyle === "corner"
+            ? `
+        <div class="shop-header" style="border-bottom:1.5px solid ${escapeHtml(accentColor || "#0f2b66")}; padding-bottom:6px; margin-bottom:8px;">
+          ${logoHtmlReceipt}
+          <div class="shop-title" style="color:${escapeHtml(accentColor || "#111827")};">${escapeHtml(shop.name)}</div>
+          ${isCopyPrint ? `<div style="text-align:center; font-size:10px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:1px 6px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
+          <div class="shop-meta">
+            ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div>Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
+          </div>
+          <div style="background:${escapeHtml(accentColor || "#0f2b66")}; color:#fff; font-size:10px; font-weight:700; padding:2px 8px; border-radius:4px; display:inline-block; margin-top:4px;">${escapeHtml(invoiceTitle)}</div>
+        </div>`
+            : `
         <div class="shop-header">
           ${logoHtmlReceipt}
-          <div class="shop-title">${escapeHtml(shop.name)}</div>
+          <div class="shop-title"${accentColor ? ` style="color:${escapeHtml(accentColor)};"` : ""}>${escapeHtml(shop.name)}</div>
           ${isCopyPrint ? `<div style="text-align:center; font-size:11px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:2px 8px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
           <div class="shop-meta">
             ${shop.address ? `<div>${escapeHtml(shop.address)}</div>` : ""}
@@ -455,7 +519,11 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
             ${shop.pan ? `<div>${shop.is_vat_registered ? "VAT No" : "PAN No"}: <strong>${escapeHtml(shop.pan)}</strong></div>` : ""}
             <div style="font-weight:600; margin-top:3px;">${escapeHtml(invoiceTitle)}</div>
           </div>
-        </div>
+        </div>`;
+
+    body = `
+      <div class="receipt-card"${fontFamilyCss ? ` style="font-family:${fontFamilyCss};"` : ""}>
+        ${receiptHeaderHtml}
 
         <div class="bill-info">
           <div class="bill-info-item">
