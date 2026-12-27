@@ -12,6 +12,7 @@ import { generateBatchSamplePreview, getNepaliFiscalYear } from "@/lib/batch";
 import { calculateSubscription, SubscriptionInfo } from "@/lib/subscription";
 import { InstallAppModal } from "@/components/InstallAppModal";
 import { BackupModal } from "@/components/BackupModal";
+import { InvoiceDesignerCard } from "@/components/InvoiceDesignerCard";
 import { LogoCropModal } from "@/components/LogoCropModal";
 import { StaffManagementSection } from "@/components/StaffManagementSection";
 import { OperatorSwitchModal } from "@/components/OperatorSwitchModal";
@@ -130,6 +131,7 @@ export const AppShell = () => {
     const [aboutOpen, setAboutOpen] = useState(false);
     const [installModalOpen, setInstallModalOpen] = useState(false);
     const [backupOpen, setBackupOpen] = useState(false);
+    const [invoiceDesignerOpen, setInvoiceDesignerOpen] = useState(false);
     const [resetDialogOpen, setResetDialogOpen] = useState(false);
     const [busyReset, setBusyReset] = useState(false);
     const [masterResetDialogOpen, setMasterResetDialogOpen] = useState(false);
@@ -1827,7 +1829,7 @@ export const AppShell = () => {
                                     className="h-7 px-2.5 text-xs border-primary/30 text-primary hover:bg-primary/10"
                                     onClick={() => {
                                         setShopOpen(false);
-                                        navigate("/reports?tab=compliance");
+                                        setInvoiceDesignerOpen(true);
                                     }}
                                 >
                                     {lang === "NEP" ? "डिजाइन खोल्नुहोस्" : "Open Designer"}
@@ -2776,6 +2778,15 @@ export const AppShell = () => {
 
             {/* Data Backup & Restore Modal */}
             <BackupModal open={backupOpen} onOpenChange={setBackupOpen} />
+            <Dialog open={invoiceDesignerOpen} onOpenChange={setInvoiceDesignerOpen}>
+                <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-3 sm:p-4">
+                    <DialogHeader className="sr-only">
+                        <DialogTitle>Invoice Designer</DialogTitle>
+                        <DialogDescription>Customize bill logo, layout, accent color, and footer note.</DialogDescription>
+                    </DialogHeader>
+                    <InvoiceDesignerCard />
+                </DialogContent>
+            </Dialog>
 
             {/* Start New Fiscal Year Rollover Dialog */}
             <Dialog open={fiscalYearDialogOpen} onOpenChange={setFiscalYearDialogOpen}>
