@@ -2003,8 +2003,8 @@ const Reports = () => {
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         {/* Mobile-optimized scrollable pill strip with smooth swiping and subtle gradient fade indicator */}
         <div className="relative w-full">
-          <div className="flex justify-start lg:justify-center w-full overflow-x-auto pb-2 scroll-smooth no-scrollbar">
-            <TabsList className="inline-flex h-11 items-center justify-start lg:justify-center rounded-xl bg-muted/80 p-1 text-muted-foreground w-max gap-1 border border-border/50 shadow-xs">
+          <div className="flex justify-start lg:justify-center w-full overflow-x-auto lg:overflow-visible pb-2">
+            <TabsList className="inline-flex lg:flex lg:flex-wrap h-auto min-h-11 items-center justify-start lg:justify-center rounded-xl bg-muted/80 p-1 text-muted-foreground w-max lg:w-full gap-1 border border-border/50 shadow-xs">
               <TabsTrigger value="overview" className="shrink-0 flex items-center gap-1.5 text-xs px-3.5 py-2 font-medium whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs active:scale-95 transition-all">
                 <LayoutDashboard className="h-3.5 w-3.5 text-sky-500" />
                 <span>{lang === "NEP" ? "ओभरभ्यू" : "Overview"}</span>

@@ -118,7 +118,10 @@ export function TrialBalanceDifferenceHelperModal({
       ? suppEntries.map(([name, amt]) => `${name} (${fmt(amt)})`).join(" + ")
       : "Supplier / COGS";
 
-    if (unrecordedDiscount > 0.5) {
+    // Only flag missing Purchase Discount Credit when Debits actually exceed Credits
+    // (and avoid suggesting a duplicate credit when TrialBalanceView already auto-includes purchase_discount_auto).
+    const isDebitHigher = totalDebit > totalCredit;
+    if (isDebitHigher && unrecordedDiscount > 0.5) {
       explainedDifference += unrecordedDiscount;
       list.push({
         id: "purchase_discount",
