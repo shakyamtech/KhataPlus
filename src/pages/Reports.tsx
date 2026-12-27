@@ -4005,21 +4005,43 @@ const Reports = () => {
           <NepalTaxGuideView lang={lang} onBackToRegisters={() => setActiveTab("registers")} />
         </TabsContent>
 
-        <TabsContent value="compliance" className="space-y-5">
-          <YearEndExcelPackCard />
-          <AccountingHealthCheckCard />
-          <ExpiryReportCard />
-          <PeriodLockCard />
-          <StockSnapshotCard />
-          <AdvanceTaxCard />
-          <FixedAssetsCard />
-          <LoanEmiCard />
-          <SerialWarrantyCard />
-          <SalaryTaxCalcCard />
-          <AuditTrailCard />
-          <InvoiceDesignerCard />
-          <BankReconciliationView />
-          <TdsSummaryView />
+        <TabsContent value="compliance" className="space-y-4">
+          <Tabs defaultValue="audit" className="space-y-4">
+            <TabsList className="inline-flex flex-wrap h-auto gap-1 bg-muted/70 p-1 rounded-xl border border-border/50">
+              <TabsTrigger value="audit" className="text-xs px-3 py-1.5 rounded-lg">
+                {lang === "NEP" ? "वार्षिक र अडिट (Audit)" : "Year-End & Audit"}
+              </TabsTrigger>
+              <TabsTrigger value="tax" className="text-xs px-3 py-1.5 rounded-lg">
+                {lang === "NEP" ? "बैंक र कर (Bank & Tax)" : "Bank & Tax"}
+              </TabsTrigger>
+              <TabsTrigger value="tools" className="text-xs px-3 py-1.5 rounded-lg">
+                {lang === "NEP" ? "स्टक, बिल र ऋण (Tools)" : "Inventory, Bills & EMI"}
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="audit" className="space-y-5">
+              <YearEndExcelPackCard />
+              <AccountingHealthCheckCard />
+              <AuditTrailCard />
+              <PeriodLockCard />
+              <StockSnapshotCard />
+            </TabsContent>
+
+            <TabsContent value="tax" className="space-y-5">
+              <BankReconciliationView />
+              <TdsSummaryView />
+              <AdvanceTaxCard />
+              <SalaryTaxCalcCard />
+              <FixedAssetsCard />
+            </TabsContent>
+
+            <TabsContent value="tools" className="space-y-5">
+              <ExpiryReportCard />
+              <SerialWarrantyCard />
+              <LoanEmiCard />
+              <InvoiceDesignerCard />
+            </TabsContent>
+          </Tabs>
         </TabsContent>
       </Tabs>
     </div>
