@@ -132,7 +132,7 @@ const Cashbook = () => {
   const load = async () => {
     if (!user) return;
     try {
-      const txQ = query(collection(db, "cash_transactions"), where("user_id", "==", user.uid), orderBy("created_at", "desc"), limit(200));
+      const txQ = query(collection(db, "cash_transactions"), where("user_id", "==", user.uid), orderBy("created_at", "desc"));
       const custQ = query(collection(db, "customers"), where("user_id", "==", user.uid));
       const suppQ = query(collection(db, "suppliers"), where("user_id", "==", user.uid));
       const salesQ = query(collection(db, "sales"), where("user_id", "==", user.uid), orderBy("created_at", "desc"), limit(200));

@@ -222,6 +222,7 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
     const cogs = pSalesDocs.reduce((s, r: any) => s + +(r.cost_total || 0), 0);
 
     // 5. Bank Accounts
+    const voucherIds = new Set(fVouchers.map((v: any) => v.id));
     const bankAccounts = fAccounts.filter(a => a.group === "bank_accounts");
     const bankRows = bankAccounts.map(b => {
       let bal = Number(b.opening_balance || 0);
@@ -230,6 +231,16 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
         impacts.forEach(imp => {
           if (imp.account_id === b.id || (b.name && imp.account_name && b.name.trim().toLowerCase() === imp.account_name.trim().toLowerCase())) bal += (imp.debit - imp.credit);
         });
+      });
+      // Include direct bank cash_transactions (e.g. bank purchases) that don't have a linked voucher
+      fCashDocs.forEach((r: any) => {
+        if (r.voucher_id || (r.reference_id && voucherIds.has(r.reference_id))) return;
+        const matchesBank =
+          r.bank_account_id === b.id ||
+          (b.name && r.bank_account_name && b.name.trim().toLowerCase() === r.bank_account_name.trim().toLowerCase());
+        if (matchesBank) {
+          bal += r.direction === "in" ? Number(r.amount || 0) : -Number(r.amount || 0);
+        }
       });
       return {
         id: b.id,
@@ -273,6 +284,31 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
         credit: 0
       });
     }
+
+    // 6b. Loans & Advances (Asset) and custom Current Assets (e.g. Staff Advance)
+    const advanceAndCurrentAssetAccounts = fAccounts.filter(
+      a => a.group === "loans_advances_asset" || a.group === "current_assets"
+    );
+    const advanceAndCurrentAssetRows = advanceAndCurrentAssetAccounts.map(a => {
+      let bal = Number(a.opening_balance || 0);
+      fVouchers.forEach(v => {
+        const impacts = getVoucherAccountImpacts(v);
+        impacts.forEach(imp => {
+          if (imp.account_id === a.id || (a.name && imp.account_name && a.name.trim().toLowerCase() === imp.account_name.trim().toLowerCase())) {
+            bal += (imp.debit - imp.credit);
+          }
+        });
+      });
+      return {
+        id: a.id,
+        name: a.name,
+        group: a.group === "loans_advances_asset"
+          ? (lang === "NEP" ? "पेस्की तथा सापटी (सम्पत्ति)" : "Loans & Advances (Asset)")
+          : (lang === "NEP" ? "चालू सम्पत्ति" : "Current Assets"),
+        debit: bal > 0 ? bal : 0,
+        credit: bal < 0 ? Math.abs(bal) : 0
+      };
+    }).filter(r => r.debit > 0 || r.credit > 0);
 
     // 7. Loans & Borrowings
     const loanAccounts = fAccounts.filter(a => a.group === "loans_liabilities");
@@ -549,6 +585,9 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
 
     // Fixed Assets
     fixedAssetRows.forEach(a => rows.push(a));
+
+    // Loans & Advances (Asset) & custom Current Assets
+    advanceAndCurrentAssetRows.forEach(a => rows.push(a));
 
     // Cost of Goods Sold (COGS)
     if (cogs > 0) {

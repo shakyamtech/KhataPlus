@@ -358,12 +358,14 @@ export async function processStaffSalaryPayout(params: {
     }
 
     // 2. Create Double Entry Compound Voucher
+    // Actual salary expense incurred = advanceDeducted + netPaid (so absent/other deductions don't unbalance Debits vs Credits)
+    const effectiveSalaryExpense = advanceDeducted + netPaid;
     const voucherEntries = [
       {
         account_id: salaryExpenseAcc.id,
         account_name: salaryExpenseAcc.name,
         type: "debit" as const,
-        amount: totalGross
+        amount: effectiveSalaryExpense
       }
     ];
 

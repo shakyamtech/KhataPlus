@@ -332,6 +332,7 @@ export async function createVoucher(
     entries?: VoucherEntryItem[];
     narration: string;
     reference_no?: string;
+    skipCashMirror?: boolean;
   }
 ): Promise<Voucher> {
   const voucherNo = await getNextVoucherNo(userId, data.voucher_type);
@@ -403,6 +404,7 @@ export async function createVoucher(
   };
 
   // Mirror liquid account changes to cash_transactions for Cashbook sync
+  if (!data.skipCashMirror) {
   const txTime = new Date();
   const txCreatedAt = finalDate ? `${finalDate}T${txTime.toTimeString().slice(0, 8)}` : txTime.toISOString();
 
@@ -496,6 +498,7 @@ export async function createVoucher(
         created_at: txCreatedAt
       });
     }
+  }
   }
 
   await batch.commit();
@@ -1035,6 +1038,7 @@ export async function createCashbookVoucher(
     party_id?: string | null;
     party_name?: string | null;
     created_at?: string;
+    skipCashMirror?: boolean;
   }
 ): Promise<{ voucherId: string; voucherNo: string }> {
   const accounts = await ensureDefaultAccounts(userId);
@@ -1075,8 +1079,7 @@ export async function createCashbookVoucher(
     credit_account_id: crAcc.id,
     credit_account_name: crAcc.name,
     narration: vNarration,
-    party_id: entry.party_id || undefined,
-    party_name: entry.party_name || undefined
+    skipCashMirror: entry.skipCashMirror
   });
 
   return { voucherId: voucher.id, voucherNo: voucher.voucher_no };
@@ -1120,7 +1123,8 @@ export async function syncUnsyncedCashTransactions(userId: string): Promise<{ sy
         payment_mode: data.payment_mode || "cash",
         party_id: data.party_id || null,
         party_name: data.party_name || null,
-        created_at: data.created_at || new Date().toISOString()
+        created_at: data.created_at || new Date().toISOString(),
+        skipCashMirror: true
       });
 
       await updateDoc(docSnap.ref, {

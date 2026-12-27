@@ -197,6 +197,7 @@ const BalanceSheet = ({ hideHeader, onNavigateToTrial }: BalanceSheetProps = {})
         const stock = products.reduce((s, r: any) => s + (+r.stock_qty || 0) * (+r.cost_price || 0), 0);
 
         // 1. Calculate Bank Balances
+        const voucherIds = new Set(vouchers.map((v: any) => v.id));
         const bankAccounts = accounts.filter((a: any) => a.group === "bank_accounts");
         let bankTotal = 0;
         const bankItemsList = bankAccounts.map((b: any) => {
@@ -208,6 +209,16 @@ const BalanceSheet = ({ hideHeader, onNavigateToTrial }: BalanceSheetProps = {})
                 bal += (imp.debit - imp.credit);
               }
             });
+          });
+          // Include direct bank cash_transactions (e.g. bank purchases) that don't have a linked voucher
+          cash.forEach((r: any) => {
+            if (r.voucher_id || (r.reference_id && voucherIds.has(r.reference_id))) return;
+            const matchesBank =
+              r.bank_account_id === b.id ||
+              (b.name && r.bank_account_name && b.name.trim().toLowerCase() === r.bank_account_name.trim().toLowerCase());
+            if (matchesBank) {
+              bal += r.direction === "in" ? Number(r.amount || 0) : -Number(r.amount || 0);
+            }
           });
           bankTotal += bal;
           return { id: b.id, name: b.name, balance: bal };
