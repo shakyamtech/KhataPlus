@@ -147,7 +147,7 @@ const Cashbook = () => {
         getDocs(txQ), getDocs(custQ), getDocs(suppQ), getDocs(salesQ), getDocs(purQ), getDocs(ledgerQ), getDocs(catQ), getDocs(vQ), getDocs(accQ)
       ]);
 
-      const tx = txSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      let tx = txSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       const cust = cSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       const supp = sSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       const salesData = salesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -186,17 +186,47 @@ const Cashbook = () => {
       const missingTxBatch = writeBatch(db);
       let missingCount = 0;
 
+      // Clean up any duplicate voucher_payment / voucher_receipt rows that were previously
+      // auto-created for a voucher already linked via supplier_payment / customer_payment.voucher_id
+      const linkedPartyVoucherIds = new Set(
+        tx
+          .filter((t: any) => t.voucher_id && (t.category === "supplier_payment" || t.category === "customer_payment"))
+          .map((t: any) => t.voucher_id)
+      );
+      if (linkedPartyVoucherIds.size > 0) {
+        const dupIds = new Set<string>();
+        tx.forEach((t: any) => {
+          if (
+            (t.category === "voucher_payment" || t.category === "voucher_receipt") &&
+            t.reference_id &&
+            linkedPartyVoucherIds.has(t.reference_id)
+          ) {
+            dupIds.add(t.id);
+            missingTxBatch.delete(doc(db, "cash_transactions", t.id));
+            missingCount++;
+          }
+        });
+        if (dupIds.size > 0) {
+          tx = tx.filter((t: any) => !dupIds.has(t.id));
+        }
+      }
+
+      const hasVoucherCashTx = (v: any, mode: string, dir: "in" | "out", amt: number) =>
+        tx.some((t: any) => {
+          const modeMatches = t.payment_mode === mode || (mode === "cash" && (!t.payment_mode || t.payment_mode === "cash"));
+          if (!modeMatches || t.direction !== dir) return false;
+          if (t.reference_id === v.id || t.voucher_id === v.id) return true;
+          if (v.voucher_no && t.note && t.note.includes(v.voucher_no) && Number(t.amount) === amt) return true;
+          return false;
+        });
+
       vouchersData.forEach((v: any) => {
         if (v.entries && Array.isArray(v.entries) && v.entries.length > 0) {
           v.entries.forEach((e: any) => {
             const mode = getLiquidMode(e.account_id, e.account_name);
             if (!mode || !Number(e.amount)) return;
             const dir = e.type === "debit" ? "in" : "out";
-            const exists = tx.some(t => {
-              if (t.reference_id === v.id && (t.payment_mode === mode || (mode === "cash" && (!t.payment_mode || t.payment_mode === "cash"))) && t.direction === dir) return true;
-              if (v.voucher_no && t.note && t.note.includes(v.voucher_no) && Number(t.amount) === Number(e.amount) && t.direction === dir) return true;
-              return false;
-            });
+            const exists = hasVoucherCashTx(v, mode, dir, Number(e.amount));
             if (!exists) {
               const cat = v.voucher_type === "contra"
                 ? (mode === "bank" ? "contra_bank_deposit" : "contra_bank_withdrawal")
@@ -225,11 +255,7 @@ const Cashbook = () => {
           const credMode = getLiquidMode(v.credit_account_id, v.credit_account_name, v.voucher_type === "contra" ? "cash" : undefined);
           const amt = Number(v.amount || 0);
           if (debMode && amt > 0) {
-            const exists = tx.some(t => {
-              if (t.reference_id === v.id && (t.payment_mode === debMode || (debMode === "cash" && (!t.payment_mode || t.payment_mode === "cash"))) && t.direction === "in") return true;
-              if (v.voucher_no && t.note && t.note.includes(v.voucher_no) && Number(t.amount) === amt && t.direction === "in") return true;
-              return false;
-            });
+            const exists = hasVoucherCashTx(v, debMode, "in", amt);
             if (!exists) {
               const cat = v.voucher_type === "contra"
                 ? (debMode === "bank" ? "contra_bank_deposit" : "contra_bank_withdrawal")
@@ -254,11 +280,7 @@ const Cashbook = () => {
             }
           }
           if (credMode && amt > 0) {
-            const exists = tx.some(t => {
-              if (t.reference_id === v.id && (t.payment_mode === credMode || (credMode === "cash" && (!t.payment_mode || t.payment_mode === "cash"))) && t.direction === "out") return true;
-              if (v.voucher_no && t.note && t.note.includes(v.voucher_no) && Number(t.amount) === amt && t.direction === "out") return true;
-              return false;
-            });
+            const exists = hasVoucherCashTx(v, credMode, "out", amt);
             if (!exists) {
               const cat = v.voucher_type === "contra"
                 ? (credMode === "cash" ? "contra_bank_deposit" : "contra_bank_withdrawal")
