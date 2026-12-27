@@ -21,8 +21,10 @@ export interface InvoiceShopInfo {
   is_vat_registered?: boolean;
   invoice_accent_color?: string | null;
   invoice_footer_note?: string | null;
-  invoice_layout?: "classic" | "modern" | "minimal";
+  invoice_layout?: "classic" | "modern" | "minimal" | "boxed" | "stripe" | "corner";
   invoice_show_logo?: boolean;
+  invoice_logo_size?: "small" | "medium" | "large";
+  invoice_font_style?: "sans" | "serif" | "mono";
   logo?: string | null;
 }
 
@@ -118,11 +120,18 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
   const accentColor = shop.invoice_accent_color || "";
   const layoutStyle = shop.invoice_layout || "classic";
   const showLogo = shop.invoice_show_logo !== false && Boolean(shop.logo);
+  const logoPx = shop.invoice_logo_size === "small" ? 38 : shop.invoice_logo_size === "large" ? 72 : 54;
+  const fontFamilyCss =
+    shop.invoice_font_style === "serif"
+      ? "Georgia, 'Times New Roman', serif"
+      : shop.invoice_font_style === "mono"
+        ? "ui-monospace, 'Courier New', monospace"
+        : "";
   const logoHtmlA4 = showLogo
-    ? `<img src="${escapeHtml(shop.logo!)}" alt="Logo" style="max-height:56px; max-width:120px; object-fit:contain; border-radius:6px; background:#fff; padding:2px;" />`
+    ? `<img src="${escapeHtml(shop.logo!)}" alt="Logo" style="max-height:${logoPx}px; max-width:140px; object-fit:contain; border-radius:6px; background:#fff; padding:2px;" />`
     : "";
   const logoHtmlReceipt = showLogo
-    ? `<img src="${escapeHtml(shop.logo!)}" alt="Logo" style="max-height:42px; max-width:100px; object-fit:contain; margin:0 auto 4px; display:block;" />`
+    ? `<img src="${escapeHtml(shop.logo!)}" alt="Logo" style="max-height:${Math.min(48, logoPx)}px; max-width:100px; object-fit:contain; margin:0 auto 4px; display:block;" />`
     : "";
 
   const a4HeaderHtml = layoutStyle === "modern"
@@ -147,7 +156,46 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
           </div>
           ${logoHtmlA4}
         </div>`
-      : `
+      : layoutStyle === "boxed"
+        ? `
+        <div class="a4-header" style="border:2px solid ${escapeHtml(accentColor || "#0f2b66")}; border-radius:8px; padding:12px 16px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; text-align:left;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${logoHtmlA4}
+            <div>
+              <div class="a4-company-name" style="color:${escapeHtml(accentColor || "#0f2b66")};">${escapeHtml(shop.name)}</div>
+              ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
+              ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            </div>
+          </div>
+          <div style="background:${escapeHtml(accentColor || "#0f2b66")}; color:#fff; padding:4px 10px; border-radius:4px; font-size:11px; font-weight:700;">TAX INVOICE</div>
+        </div>`
+        : layoutStyle === "stripe"
+          ? `
+        <div class="a4-header" style="border-top:8px solid ${escapeHtml(accentColor || "#0f2b66")}; padding-top:10px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; text-align:left;">
+          <div>
+            <div class="a4-company-name" style="color:${escapeHtml(accentColor || "#0f2b66")};">${escapeHtml(shop.name)}</div>
+            ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+          </div>
+          ${logoHtmlA4}
+        </div>`
+          : layoutStyle === "corner"
+            ? `
+        <div class="a4-header" style="border-bottom:1.5px solid ${escapeHtml(accentColor || "#0f2b66")}; padding-bottom:10px; margin-bottom:10px; display:flex; align-items:flex-start; justify-content:space-between; text-align:left;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${logoHtmlA4}
+            <div>
+              <div class="a4-company-name" style="color:${escapeHtml(accentColor || "#0f2b66")};">${escapeHtml(shop.name)}</div>
+              ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
+              ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            </div>
+          </div>
+          <div style="background:${escapeHtml(accentColor || "#0f2b66")}; color:#fff; padding:6px 12px; border-bottom-left-radius:12px; text-align:right;">
+            <div style="font-size:11px; font-weight:700;">TAX INVOICE</div>
+            <div style="font-size:9.5px; opacity:0.9;">VAT: ${escapeHtml(shop.pan || "N/A")}</div>
+          </div>
+        </div>`
+            : `
         <div class="a4-header"${accentColor ? ` style="border-bottom: 2px solid ${escapeHtml(accentColor)}; padding-bottom: 8px;"` : ""}>
           ${logoHtmlA4 ? `<div style="margin-bottom:6px; display:flex; justify-content:center;">${logoHtmlA4}</div>` : ""}
           <div class="a4-company-name"${accentColor ? ` style="color: ${escapeHtml(accentColor)};"` : ""}>${escapeHtml(shop.name)}</div>
@@ -207,7 +255,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
       : `<tr class="a4-item-row"><td colspan="${hasHsCode ? 7 : 6}" style="text-align:center; padding:16px; color:#6b7280;">General Sale</td></tr>`;
 
     body = `
-      <div class="a4-container">
+      <div class="a4-container"${fontFamilyCss ? ` style="font-family:${fontFamilyCss};"` : ""}>
         ${a4HeaderHtml}
 
         <div class="a4-top-meta">
@@ -396,7 +444,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
       : `<tr><td colspan="5" style="text-align:center; padding:12px; color:#6b7280;">General Sale</td></tr>`;
 
     body = `
-      <div class="receipt-card">
+      <div class="receipt-card"${fontFamilyCss ? ` style="font-family:${fontFamilyCss};"` : ""}>
         <div class="shop-header">
           ${logoHtmlReceipt}
           <div class="shop-title">${escapeHtml(shop.name)}</div>

@@ -12,7 +12,7 @@ import { generateBatchSamplePreview, getNepaliFiscalYear } from "@/lib/batch";
 import { calculateSubscription, SubscriptionInfo } from "@/lib/subscription";
 import { InstallAppModal } from "@/components/InstallAppModal";
 import { BackupModal } from "@/components/BackupModal";
-import { InvoiceDesignerCard } from "@/components/InvoiceDesignerCard";
+import { InvoiceDesignerStudioModal } from "@/components/InvoiceDesignerStudioModal";
 import { LogoCropModal } from "@/components/LogoCropModal";
 import { StaffManagementSection } from "@/components/StaffManagementSection";
 import { OperatorSwitchModal } from "@/components/OperatorSwitchModal";
@@ -2778,15 +2778,7 @@ export const AppShell = () => {
 
             {/* Data Backup & Restore Modal */}
             <BackupModal open={backupOpen} onOpenChange={setBackupOpen} />
-            <Dialog open={invoiceDesignerOpen} onOpenChange={setInvoiceDesignerOpen}>
-                <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-3 sm:p-4">
-                    <DialogHeader className="sr-only">
-                        <DialogTitle>Invoice Designer</DialogTitle>
-                        <DialogDescription>Customize bill logo, layout, accent color, and footer note.</DialogDescription>
-                    </DialogHeader>
-                    <InvoiceDesignerCard />
-                </DialogContent>
-            </Dialog>
+            <InvoiceDesignerStudioModal open={invoiceDesignerOpen} onOpenChange={setInvoiceDesignerOpen} />
 
             {/* Start New Fiscal Year Rollover Dialog */}
             <Dialog open={fiscalYearDialogOpen} onOpenChange={setFiscalYearDialogOpen}>

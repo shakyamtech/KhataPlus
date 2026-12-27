@@ -45,8 +45,10 @@ export interface ShopInfo {
   books_locked_until?: string | null;
   invoice_accent_color?: string | null;
   invoice_footer_note?: string | null;
-  invoice_layout?: "classic" | "modern" | "minimal";
+  invoice_layout?: "classic" | "modern" | "minimal" | "boxed" | "stripe" | "corner";
   invoice_show_logo?: boolean;
+  invoice_logo_size?: "small" | "medium" | "large";
+  invoice_font_style?: "sans" | "serif" | "mono";
   logo?: string | null;
 }
 
@@ -122,8 +124,10 @@ export const getShopInfo = async (): Promise<ShopInfo> => {
         books_locked_until: data.books_locked_until || null,
         invoice_accent_color: data.invoice_accent_color || null,
         invoice_footer_note: data.invoice_footer_note || null,
-        invoice_layout: (["classic", "modern", "minimal"].includes(data.invoice_layout) ? data.invoice_layout : "classic") as "classic" | "modern" | "minimal",
+        invoice_layout: (["classic", "modern", "minimal", "boxed", "stripe", "corner"].includes(data.invoice_layout) ? data.invoice_layout : "classic") as "classic" | "modern" | "minimal" | "boxed" | "stripe" | "corner",
         invoice_show_logo: data.invoice_show_logo !== false,
+        invoice_logo_size: (["small", "medium", "large"].includes(data.invoice_logo_size) ? data.invoice_logo_size : "medium") as "small" | "medium" | "large",
+        invoice_font_style: (["sans", "serif", "mono"].includes(data.invoice_font_style) ? data.invoice_font_style : "sans") as "sans" | "serif" | "mono",
         logo: data.shop_logo || data.logo_url || null
       };
     }
