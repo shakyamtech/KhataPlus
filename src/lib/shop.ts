@@ -43,6 +43,8 @@ export interface ShopInfo {
   barcode_scan_sound?: "sweet_ding" | "sweet_bell" | "classic_beep" | "supermarket_chime" | "mute";
   default_profit_margin?: number;
   books_locked_until?: string | null;
+  invoice_accent_color?: string | null;
+  invoice_footer_note?: string | null;
 }
 
 export const getShopInfo = async (): Promise<ShopInfo> => {
@@ -114,7 +116,9 @@ export const getShopInfo = async (): Promise<ShopInfo> => {
         marital_status: data.marital_status ?? "single",
         barcode_scan_sound: soundVal,
         default_profit_margin: data.default_profit_margin !== undefined ? Number(data.default_profit_margin) : undefined,
-        books_locked_until: data.books_locked_until || null
+        books_locked_until: data.books_locked_until || null,
+        invoice_accent_color: data.invoice_accent_color || null,
+        invoice_footer_note: data.invoice_footer_note || null
       };
     }
   } catch (e) {

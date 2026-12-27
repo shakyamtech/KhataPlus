@@ -19,6 +19,8 @@ export interface InvoiceShopInfo {
   pan?: string | null;
   owner_name?: string | null;
   is_vat_registered?: boolean;
+  invoice_accent_color?: string | null;
+  invoice_footer_note?: string | null;
 }
 
 export interface InvoiceCustomerInfo {
@@ -164,8 +166,8 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
 
     body = `
       <div class="a4-container">
-        <div class="a4-header">
-          <div class="a4-company-name">${escapeHtml(shop.name)}</div>
+        <div class="a4-header"${shop.invoice_accent_color ? ` style="border-bottom: 2px solid ${escapeHtml(shop.invoice_accent_color)}; padding-bottom: 8px;"` : ""}>
+          <div class="a4-company-name"${shop.invoice_accent_color ? ` style="color: ${escapeHtml(shop.invoice_accent_color)};"` : ""}>${escapeHtml(shop.name)}</div>
           ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
           ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
         </div>
@@ -302,6 +304,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
         </div>
 
         <div class="a4-eoe">E. O. & E.</div>
+        ${shop.invoice_footer_note ? `<div style="text-align:center; font-size:10.5px; color:#4b5563; font-style:italic; margin:6px 0 8px;">${escapeHtml(shop.invoice_footer_note)}</div>` : ""}
 
         <div class="a4-sign-grid">
           <div class="a4-sign-col">
@@ -423,6 +426,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
 
         <div class="receipt-footer">
           ${shop.is_vat_registered ? `<div style="font-size:10.5px; font-weight:600; color:#374151; margin-bottom:4px;">Inclusive of 13% VAT (मूल्य अभिवृद्धि कर सहित)</div>` : ""}
+          ${shop.invoice_footer_note ? `<div style="font-size:10px; color:#4b5563; font-style:italic; margin-bottom:4px;">${escapeHtml(shop.invoice_footer_note)}</div>` : ""}
           <div class="footer-highlight">Thank you for shopping with us!</div>
           <div>Please visit again</div>
           <div class="brand-tag">Powered by KhataPlus</div>
