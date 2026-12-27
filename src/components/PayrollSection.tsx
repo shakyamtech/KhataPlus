@@ -27,7 +27,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { CustomDatePicker } from "@/components/CustomDatePicker";
 import { PaymentMethodIcon } from "@/components/PaymentMethodIcon";
 import { fmt, numberToWords } from "@/lib/format";
-import { formatNepaliDate, getNepaliFiscalYear, NEPALI_MONTHS } from "@/lib/fiscalYear";
+import { formatNepaliDate, NEPALI_MONTHS } from "@/lib/fiscalYear";
 import { toast } from "sonner";
 import {
   Users,

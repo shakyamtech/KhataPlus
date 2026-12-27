@@ -1101,7 +1101,7 @@ const POS = () => {
           paidVia: paymentMode === "credit" && paid > 0 ? partialMode : null,
           items: cart.map(i => ({
             product_name: i.product_name,
-            qty: i.qty,
+            qty: Number(i.qty),
             unit: i.unit,
             price: Number(i.sell_price),
             total: Number(i.qty) * Number(i.sell_price),
