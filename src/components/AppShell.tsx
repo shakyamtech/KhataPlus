@@ -2593,11 +2593,11 @@ export const AppShell = () => {
                             </div>
 
                             <div className="max-h-60 overflow-y-auto pr-2 space-y-3.5 text-xs divide-y divide-border/40">
-                                {/* Version 2.4.0 */}
+                                {/* Version 2.5.0 */}
                                 <div className="space-y-2 pt-1">
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
-                                            <span className="font-bold text-foreground text-sm">v2.4.0</span>
+                                            <span className="font-bold text-foreground text-sm">v2.5.0</span>
                                             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                                                 <span>{lang === "NEP" ? "हालको" : "Latest"}</span>
                                                 <span className="relative flex h-2 w-2 shrink-0">
@@ -2606,6 +2606,20 @@ export const AppShell = () => {
                                                 </span>
                                             </span>
                                         </div>
+                                        <span className="text-[10px] text-muted-foreground font-medium shrink-0">27 Dec 2026</span>
+                                    </div>
+                                    <ul className="text-[11.5px] text-muted-foreground space-y-1.5 pl-3 list-disc list-outside">
+                                        <li>{lang === "NEP" ? "लेखा तथा अडिट टुलहरू: Bank Reconciliation, eTDS Summary (Excel), Year-End Period Lock, Closing Stock Snapshot र Health Check" : "Audit & Compliance Suite: Bank Reconciliation, eTDS Summary (Excel), Period Lock, Stock Snapshot & Health Check"}</li>
+                                        <li>{lang === "NEP" ? "IRD बिलिङ तथा Annex-13: साउन १ Bill Auto-Reset, Reprint 'COPY OF ORIGINAL', VAT/PAN लेबल र अनुसूची–१३ Excel Export" : "IRD Billing & Annex-13: Shrawan 1 Atomic Bill Reset, COPY Reprints, VAT/PAN Labels & Annex-13 Excel Export"}</li>
+                                        <li>{lang === "NEP" ? "Royal Navy Classic Theme, Multi-Year Retained Earnings, CBMS Sync Proxy र अद्यावधिक Help Guide (१२ खण्ड)" : "Royal Navy Classic Theme, Multi-Year Retained Earnings, CBMS Sync Proxy & Updated Help Guide (12 Modules)"}</li>
+                                        <li>{lang === "NEP" ? "महत्वपूर्ण Bug Fixes: Duplicate payment रोकथाम, Trial Balance/Balance Sheet शुद्धता र स्पीड सुधार" : "Key Bug Fixes: Eliminated duplicate payments, improved Trial Balance/Balance Sheet accuracy & faster loading"}</li>
+                                    </ul>
+                                </div>
+
+                                {/* Version 2.4.0 */}
+                                <div className="space-y-2 pt-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="font-bold text-foreground text-sm">v2.4.0</span>
                                         <span className="text-[10px] text-muted-foreground font-medium shrink-0">07 Oct 2026</span>
                                     </div>
                                     <ul className="text-[11.5px] text-muted-foreground space-y-1.5 pl-3 list-disc list-outside">
