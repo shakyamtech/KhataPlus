@@ -20,6 +20,8 @@ const COLOR_SWATCHES = [
   { name: "Amber", value: "#b45309" }
 ];
 
+const DEFAULT_FOOTER_NOTE = "Goods once sold will not be taken back. Thank you for your business!";
+
 export const InvoiceDesignerCard = () => {
   const { user } = useAuth();
   const { lang } = useLanguage();
@@ -30,7 +32,7 @@ export const InvoiceDesignerCard = () => {
   const [accentColor, setAccentColor] = useState("#0f2b66");
   const [layout, setLayout] = useState<"classic" | "modern" | "minimal">("classic");
   const [showLogo, setShowLogo] = useState(true);
-  const [footerNote, setFooterNote] = useState("");
+  const [footerNote, setFooterNote] = useState(DEFAULT_FOOTER_NOTE);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export const InvoiceDesignerCard = () => {
       if (shop.invoice_accent_color) setAccentColor(shop.invoice_accent_color);
       if (shop.invoice_layout) setLayout(shop.invoice_layout);
       setShowLogo(shop.invoice_show_logo !== false);
-      if (shop.invoice_footer_note) setFooterNote(shop.invoice_footer_note);
+      setFooterNote(shop.invoice_footer_note || DEFAULT_FOOTER_NOTE);
     };
     load();
   }, [user]);

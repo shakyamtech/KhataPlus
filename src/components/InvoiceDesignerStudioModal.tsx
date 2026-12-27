@@ -53,6 +53,8 @@ interface InvoiceDesignerStudioModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const DEFAULT_FOOTER_NOTE = "Goods once sold will not be taken back. Thank you for your business!";
+
 export function InvoiceDesignerStudioModal({ open, onOpenChange }: InvoiceDesignerStudioModalProps) {
   const { user } = useAuth();
   const { lang } = useLanguage();
@@ -64,7 +66,7 @@ export function InvoiceDesignerStudioModal({ open, onOpenChange }: InvoiceDesign
   const [showLogo, setShowLogo] = useState(true);
   const [logoSize, setLogoSize] = useState<InvoiceLogoSize>("medium");
   const [fontStyle, setFontStyle] = useState<InvoiceFontStyle>("sans");
-  const [footerNote, setFooterNote] = useState("");
+  const [footerNote, setFooterNote] = useState(DEFAULT_FOOTER_NOTE);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function InvoiceDesignerStudioModal({ open, onOpenChange }: InvoiceDesign
       setShowLogo(info.invoice_show_logo !== false);
       setLogoSize((info.invoice_logo_size as InvoiceLogoSize) || "medium");
       setFontStyle((info.invoice_font_style as InvoiceFontStyle) || "sans");
-      setFooterNote(info.invoice_footer_note || "");
+      setFooterNote(info.invoice_footer_note || DEFAULT_FOOTER_NOTE);
     };
     load();
   }, [open, user]);
@@ -88,7 +90,7 @@ export function InvoiceDesignerStudioModal({ open, onOpenChange }: InvoiceDesign
     setShowLogo(true);
     setLogoSize("medium");
     setFontStyle("sans");
-    setFooterNote("");
+    setFooterNote(DEFAULT_FOOTER_NOTE);
     toast.info(lang === "NEP" ? "Default डिजाइन राखियो (Save गर्न नबिर्सनुहोस्)" : "Reset to defaults (click Save to apply)");
   };
 
