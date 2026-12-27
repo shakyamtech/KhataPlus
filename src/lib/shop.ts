@@ -45,6 +45,9 @@ export interface ShopInfo {
   books_locked_until?: string | null;
   invoice_accent_color?: string | null;
   invoice_footer_note?: string | null;
+  invoice_layout?: "classic" | "modern" | "minimal";
+  invoice_show_logo?: boolean;
+  logo?: string | null;
 }
 
 export const getShopInfo = async (): Promise<ShopInfo> => {
@@ -118,7 +121,10 @@ export const getShopInfo = async (): Promise<ShopInfo> => {
         default_profit_margin: data.default_profit_margin !== undefined ? Number(data.default_profit_margin) : undefined,
         books_locked_until: data.books_locked_until || null,
         invoice_accent_color: data.invoice_accent_color || null,
-        invoice_footer_note: data.invoice_footer_note || null
+        invoice_footer_note: data.invoice_footer_note || null,
+        invoice_layout: (["classic", "modern", "minimal"].includes(data.invoice_layout) ? data.invoice_layout : "classic") as "classic" | "modern" | "minimal",
+        invoice_show_logo: data.invoice_show_logo !== false,
+        logo: data.shop_logo || data.logo_url || null
       };
     }
   } catch (e) {

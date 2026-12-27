@@ -21,6 +21,9 @@ export interface InvoiceShopInfo {
   is_vat_registered?: boolean;
   invoice_accent_color?: string | null;
   invoice_footer_note?: string | null;
+  invoice_layout?: "classic" | "modern" | "minimal";
+  invoice_show_logo?: boolean;
+  logo?: string | null;
 }
 
 export interface InvoiceCustomerInfo {
@@ -112,6 +115,45 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
   const customerPhone = customer.phone || "";
   const preparedByName = (data.preparedBy || shop.owner_name || "").trim();
   const isCopyPrint = Boolean(data.isCopy || (data.printCount !== undefined && data.printCount > 1));
+  const accentColor = shop.invoice_accent_color || "";
+  const layoutStyle = shop.invoice_layout || "classic";
+  const showLogo = shop.invoice_show_logo !== false && Boolean(shop.logo);
+  const logoHtmlA4 = showLogo
+    ? `<img src="${escapeHtml(shop.logo!)}" alt="Logo" style="max-height:56px; max-width:120px; object-fit:contain; border-radius:6px; background:#fff; padding:2px;" />`
+    : "";
+  const logoHtmlReceipt = showLogo
+    ? `<img src="${escapeHtml(shop.logo!)}" alt="Logo" style="max-height:42px; max-width:100px; object-fit:contain; margin:0 auto 4px; display:block;" />`
+    : "";
+
+  const a4HeaderHtml = layoutStyle === "modern"
+    ? `
+        <div class="a4-header" style="background:${escapeHtml(accentColor || "#0f2b66")}; color:#ffffff; padding:14px 18px; border-radius:8px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; text-align:left;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            ${logoHtmlA4}
+            <div>
+              <div class="a4-company-name" style="color:#ffffff;">${escapeHtml(shop.name)}</div>
+              ${shop.address ? `<div class="a4-company-address" style="color:rgba(255,255,255,0.9);">${escapeHtml(shop.address)}</div>` : ""}
+              ${shop.phone ? `<div class="a4-company-phone" style="color:rgba(255,255,255,0.9);">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+            </div>
+          </div>
+        </div>`
+    : layoutStyle === "minimal"
+      ? `
+        <div class="a4-header" style="border-left:4px solid ${escapeHtml(accentColor || "#0f2b66")}; padding-left:12px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; text-align:left;">
+          <div>
+            <div class="a4-company-name"${accentColor ? ` style="color:${escapeHtml(accentColor)};"` : ""}>${escapeHtml(shop.name)}</div>
+            ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
+            ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+          </div>
+          ${logoHtmlA4}
+        </div>`
+      : `
+        <div class="a4-header"${accentColor ? ` style="border-bottom: 2px solid ${escapeHtml(accentColor)}; padding-bottom: 8px;"` : ""}>
+          ${logoHtmlA4 ? `<div style="margin-bottom:6px; display:flex; justify-content:center;">${logoHtmlA4}</div>` : ""}
+          <div class="a4-company-name"${accentColor ? ` style="color: ${escapeHtml(accentColor)};"` : ""}>${escapeHtml(shop.name)}</div>
+          ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
+          ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
+        </div>`;
 
   let body = "";
 
@@ -166,11 +208,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
 
     body = `
       <div class="a4-container">
-        <div class="a4-header"${shop.invoice_accent_color ? ` style="border-bottom: 2px solid ${escapeHtml(shop.invoice_accent_color)}; padding-bottom: 8px;"` : ""}>
-          <div class="a4-company-name"${shop.invoice_accent_color ? ` style="color: ${escapeHtml(shop.invoice_accent_color)};"` : ""}>${escapeHtml(shop.name)}</div>
-          ${shop.address ? `<div class="a4-company-address">${escapeHtml(shop.address)}</div>` : ""}
-          ${shop.phone ? `<div class="a4-company-phone">Phone: <strong>${escapeHtml(shop.phone)}</strong></div>` : ""}
-        </div>
+        ${a4HeaderHtml}
 
         <div class="a4-top-meta">
           <div class="a4-vat-tag">VAT No : <strong>${escapeHtml(shop.pan || "N/A")}</strong></div>
@@ -360,6 +398,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
     body = `
       <div class="receipt-card">
         <div class="shop-header">
+          ${logoHtmlReceipt}
           <div class="shop-title">${escapeHtml(shop.name)}</div>
           ${isCopyPrint ? `<div style="text-align:center; font-size:11px; font-weight:700; letter-spacing:0.8px; border:1px dashed #374151; padding:2px 8px; margin:4px auto; display:inline-block;">COPY OF ORIGINAL</div>` : ""}
           <div class="shop-meta">

@@ -26,7 +26,10 @@ export const InvoiceDesignerCard = () => {
   const [shopName, setShopName] = useState("My Shop");
   const [shopAddress, setShopAddress] = useState("Kathmandu, Nepal");
   const [shopPan, setShopPan] = useState("123456789");
+  const [shopLogo, setShopLogo] = useState<string | null>(null);
   const [accentColor, setAccentColor] = useState("#0f2b66");
+  const [layout, setLayout] = useState<"classic" | "modern" | "minimal">("classic");
+  const [showLogo, setShowLogo] = useState(true);
   const [footerNote, setFooterNote] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -36,7 +39,10 @@ export const InvoiceDesignerCard = () => {
       if (shop.name) setShopName(shop.name);
       if (shop.address) setShopAddress(shop.address);
       if (shop.pan) setShopPan(shop.pan);
+      if (shop.logo) setShopLogo(shop.logo);
       if (shop.invoice_accent_color) setAccentColor(shop.invoice_accent_color);
+      if (shop.invoice_layout) setLayout(shop.invoice_layout);
+      setShowLogo(shop.invoice_show_logo !== false);
       if (shop.invoice_footer_note) setFooterNote(shop.invoice_footer_note);
     };
     load();
@@ -50,6 +56,8 @@ export const InvoiceDesignerCard = () => {
         doc(db, "profiles", user.uid),
         {
           invoice_accent_color: accentColor,
+          invoice_layout: layout,
+          invoice_show_logo: showLogo,
           invoice_footer_note: footerNote.trim() || null
         },
         { merge: true }
@@ -84,6 +92,38 @@ export const InvoiceDesignerCard = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label className="text-xs">{lang === "NEP" ? "बिल ढाँचा (Layout Style)" : "Layout Style"}</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { key: "classic", label: "Classic" },
+                { key: "modern", label: "Modern Band" },
+                { key: "minimal", label: "Minimal" }
+              ] as const).map(opt => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setLayout(opt.key)}
+                  className={`h-8 rounded-md border text-[11px] font-semibold transition-all ${
+                    layout === opt.key ? "bg-primary text-primary-foreground border-primary" : "bg-background hover:bg-muted"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="flex items-center gap-2 text-xs cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showLogo}
+              onChange={e => setShowLogo(e.target.checked)}
+              className="accent-primary h-4 w-4"
+            />
+            <span>{lang === "NEP" ? "बिलमा पसलको Logo देखाउनुहोस्" : "Show uploaded Shop Logo on bills"}</span>
+          </label>
+
           <div className="space-y-1.5">
             <Label className="text-xs">{lang === "NEP" ? "मुख्य रङ (Accent Color)" : "Accent Color"}</Label>
             <div className="flex items-center gap-2 flex-wrap">
@@ -122,22 +162,43 @@ export const InvoiceDesignerCard = () => {
 
         {/* Live Preview */}
         <div className="rounded-xl border bg-white text-slate-900 p-4 shadow-sm text-[11px] space-y-2.5">
-          <div className="flex items-start justify-between border-b-2 pb-2" style={{ borderColor: accentColor }}>
-            <div>
+          {layout === "modern" ? (
+            <div className="flex items-center justify-between rounded-lg p-3 text-white" style={{ backgroundColor: accentColor }}>
+              <div className="flex items-center gap-2.5">
+                {showLogo && shopLogo && (
+                  <img src={shopLogo} alt="Logo" className="h-9 w-9 object-contain rounded bg-white p-0.5" />
+                )}
+                <div>
+                  <div className="font-bold text-sm leading-tight">{shopName}</div>
+                  <div className="text-[10px] opacity-90">{shopAddress}</div>
+                  <div className="text-[10px] opacity-90">VAT No: <strong>{shopPan}</strong></div>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[10px] font-bold uppercase tracking-wide">Tax Invoice</div>
+                <div className="text-[9px] opacity-75">LIVE PREVIEW</div>
+              </div>
+            </div>
+          ) : layout === "minimal" ? (
+            <div className="flex items-start justify-between border-l-4 pl-2.5 pb-1" style={{ borderColor: accentColor }}>
+              <div>
+                <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
+                <div className="text-[10px] text-slate-500">{shopAddress}</div>
+                <div className="text-[10px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+              </div>
+              <div className="flex flex-col items-end gap-1">
+                {showLogo && shopLogo && <img src={shopLogo} alt="Logo" className="h-8 w-8 object-contain rounded" />}
+                <div className="text-[9px] font-bold uppercase" style={{ color: accentColor }}>Tax Invoice</div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center text-center border-b-2 pb-2" style={{ borderColor: accentColor }}>
+              {showLogo && shopLogo && <img src={shopLogo} alt="Logo" className="h-9 w-9 object-contain rounded mb-1" />}
               <div className="font-bold text-sm" style={{ color: accentColor }}>{shopName}</div>
               <div className="text-[10px] text-slate-500">{shopAddress}</div>
-              <div className="text-[10px] text-slate-600">VAT No: <strong>{shopPan}</strong></div>
+              <div className="text-[10px] text-slate-600">VAT No: <strong>{shopPan}</strong> · <span className="font-bold uppercase" style={{ color: accentColor }}>Tax Invoice</span></div>
             </div>
-            <div className="text-right">
-              <div
-                className="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase tracking-wide"
-                style={{ backgroundColor: accentColor }}
-              >
-                Tax Invoice
-              </div>
-              <div className="text-[9px] text-slate-400 mt-1">LIVE PREVIEW</div>
-            </div>
-          </div>
+          )}
 
           <div className="border rounded overflow-hidden">
             <div className="grid grid-cols-4 px-2 py-1 text-[9.5px] font-bold text-white" style={{ backgroundColor: accentColor }}>
