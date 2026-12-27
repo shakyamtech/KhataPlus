@@ -144,7 +144,7 @@ export const printHTML = (title: string, bodyHtml: string, options: PrintOptions
 
     .a4-table-box {
       border: 2px solid #000;
-      min-height: 470px;
+      min-height: 360px;
       display: flex;
       flex-direction: column;
       margin-bottom: 0px;
@@ -294,7 +294,8 @@ export const printHTML = (title: string, bodyHtml: string, options: PrintOptions
       grid-template-columns: 1fr 1fr 1fr 1fr;
       gap: 16px;
       text-align: center;
-      margin-top: 38px; /* Clean standard spacing right under E.O.&E. */
+      margin-top: 22px; /* Keeps signatures comfortably on 1 A4 page even with Logo + Footer Note */
+      page-break-inside: avoid;
       font-size: 11.5px;
       font-weight: 700;
       width: 100%;
