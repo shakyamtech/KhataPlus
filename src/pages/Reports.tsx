@@ -27,6 +27,7 @@ import { NepalTaxGuideView } from "@/components/NepalTaxGuideView";
 import { PeriodLockCard } from "@/components/PeriodLockCard";
 import { BankReconciliationView } from "@/components/BankReconciliationView";
 import { TdsSummaryView } from "@/components/TdsSummaryView";
+import { AccountingHealthCheckCard } from "@/components/AccountingHealthCheckCard";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -3987,6 +3988,7 @@ const Reports = () => {
         </TabsContent>
 
         <TabsContent value="compliance" className="space-y-5">
+          <AccountingHealthCheckCard />
           <PeriodLockCard />
           <BankReconciliationView />
           <TdsSummaryView />

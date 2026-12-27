@@ -15,6 +15,17 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     chunkSizeWarningLimit: 1600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-firebase": ["firebase/app", "firebase/auth", "firebase/firestore"],
+          "vendor-charts": ["recharts"],
+          "vendor-xlsx": ["xlsx"],
+          "vendor-ui": ["lucide-react", "date-fns"],
+        },
+      },
+    },
   },
   plugins: [
     react(), 
