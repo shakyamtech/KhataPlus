@@ -32,6 +32,9 @@ import { StockSnapshotCard } from "@/components/StockSnapshotCard";
 import { YearEndExcelPackCard } from "@/components/YearEndExcelPackCard";
 import { InvoiceDesignerCard } from "@/components/InvoiceDesignerCard";
 import { ExpiryReportCard } from "@/components/ExpiryReportCard";
+import { AdvanceTaxCard } from "@/components/AdvanceTaxCard";
+import { FixedAssetsCard } from "@/components/FixedAssetsCard";
+import { LoanEmiCard } from "@/components/LoanEmiCard";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -4005,6 +4008,9 @@ const Reports = () => {
           <ExpiryReportCard />
           <PeriodLockCard />
           <StockSnapshotCard />
+          <AdvanceTaxCard />
+          <FixedAssetsCard />
+          <LoanEmiCard />
           <InvoiceDesignerCard />
           <BankReconciliationView />
           <TdsSummaryView />
