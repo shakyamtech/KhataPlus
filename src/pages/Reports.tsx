@@ -35,6 +35,7 @@ import { ExpiryReportCard } from "@/components/ExpiryReportCard";
 import { AdvanceTaxCard } from "@/components/AdvanceTaxCard";
 import { FixedAssetsCard } from "@/components/FixedAssetsCard";
 import { LoanEmiCard } from "@/components/LoanEmiCard";
+import { SerialWarrantyCard } from "@/components/SerialWarrantyCard";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -4011,6 +4012,7 @@ const Reports = () => {
           <AdvanceTaxCard />
           <FixedAssetsCard />
           <LoanEmiCard />
+          <SerialWarrantyCard />
           <InvoiceDesignerCard />
           <BankReconciliationView />
           <TdsSummaryView />

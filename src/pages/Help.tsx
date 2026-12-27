@@ -1008,6 +1008,34 @@ const GUIDE_MODULES: GuideModule[] = [
           "2. Shrawan 1 Auto-Reset & Atomic Bill Numbers: POS uses atomic Firestore transactions so bill numbers never duplicate across devices and automatically reset to 1 every Shrawan 1.",
           "3. Reprint 'COPY OF ORIGINAL': Reprinting any old bill marks both A4 and thermal receipts as 'COPY OF ORIGINAL', showing 'VAT No:' for VAT shops and 'PAN No:' for PAN-only shops."
         ]
+      },
+      {
+        id: "advanced-tools-guide",
+        titleNep: "Year-End Excel Pack, Invoice Designer, Draft Bills, Expiry, Advance Tax, Fixed Assets, EMI र Serial/IMEI",
+        titleEng: "Year-End Excel Pack, Invoice Designer, Drafts, Expiry, Tax, Assets, EMI & Serial/IMEI",
+        summaryNep: "अडिटर प्याक, बिल डिजाइनर, POS Hold/Draft, म्याद सकिने रिपोर्ट, अग्रिम आयकर, Schedule 2 ह्रासकट्टी, ऋण EMI र वारेन्टी रजिस्टर।",
+        summaryEng: "Complete suite for accountants, retail stores, pharmacies, and electronics shops inside Reports > Bank Recon / eTDS and POS.",
+        actionLink: "/reports?tab=compliance",
+        actionLabelNep: "सबै टुल खोल्नुहोस्",
+        actionLabelEng: "Open All Tools",
+        stepsNep: [
+          "१. One-Click Year-End Excel Pack: Summary, Sales/Purchase Register, Annex-13, eTDS, Cashbook र Closing Stock एउटै Excel फाइलमा डाउनलोड गर्नुहोस्।",
+          "२. Invoice Designer: Live Preview सहित बिलको मुख्य रङ (Accent Color) र तलको सन्देश (Footer Note) सेभ गर्नुहोस्।",
+          "३. POS Draft Bills ('Hold' / 'Drafts'): अधूरो बिल सेभ गरी अर्को ग्राहकलाई बिल काटेर पछि फेरि पूरा गर्नुहोस्।",
+          "४. Expiry & Near-Expiry Report: 30/60/90 दिनभित्र म्याद सकिने वा सकिएका ब्याचहरूको जोखिम मूल्य हेर्नुहोस्।",
+          "५. Advance Income Tax: पुस (४०%), चैत (७०%) र असार (१००%) अनुमानित आयकर किस्ता र भुक्तानी ट्र्याक गर्नुहोस्।",
+          "६. Fixed Assets (Schedule 2 Pools A–D) र Loan EMI Schedule: नेपाल आयकर नियम अनुसार वार्षिक ह्रासकट्टी र ऋण साँवा-ब्याज तालिका हेर्नुहोस्।",
+          "७. Serial / IMEI & Warranty Register: मोबाइल/इलेक्ट्रोनिक्सको IMEI/Serial नम्बर, ग्राहक र वारेन्टी अवधि दर्ता तथा खोज्नुहोस्।"
+        ],
+        stepsEng: [
+          "1. One-Click Year-End Excel Pack: Download Summary, Sales/Purchase Registers, Annex-13, eTDS, Cashbook, and Closing Stock in one workbook.",
+          "2. Invoice Designer: Customize bill accent color and footer note with live preview.",
+          "3. POS Draft Bills ('Hold' / 'Drafts'): Hold unfinished carts without consuming invoice numbers and resume anytime.",
+          "4. Expiry & Near-Expiry Report: Track expired and 30/60/90-day expiring batches with cost value at risk.",
+          "5. Advance Income Tax: Estimate and record Nepal's Poush (40%), Chaitra (70%), and Ashadh (100%) tax instalments.",
+          "6. Fixed Assets (Schedule 2 Pools A–D) & Loan EMI Schedule: Compute depreciation (3/3, 2/3, 1/3 rule) and reducing-balance loan schedules.",
+          "7. Serial / IMEI & Warranty Register: Register unique serial/IMEI numbers, track customers, and check active/expired warranty status."
+        ]
       }
     ]
   }
