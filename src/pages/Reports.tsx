@@ -486,6 +486,134 @@ const Reports = () => {
   const plFiscalYear = useMemo(() => getFiscalYearForMonth(plMonth.year, plMonth.month), [plMonth]);
   const vatFiscalYear = useMemo(() => getFiscalYearForMonth(vatMonth.year, vatMonth.month), [vatMonth]);
   const regFiscalYear = useMemo(() => getFiscalYearForMonth(regMonth.year, regMonth.month), [regMonth]);
+  const [annex13ShowAll, setAnnex13ShowAll] = useState(false);
+
+  const annex13Data = useMemo(() => {
+    const cMap = new Map(customers.map(c => [c.id, c]));
+    const sMap = new Map(suppliers.map(s => [s.id, s]));
+
+    type AnnexRow = {
+      key: string;
+      type: "sales" | "purchase";
+      partyName: string;
+      pan: string;
+      billCount: number;
+      nonTaxable: number;
+      taxable: number;
+      vat: number;
+      total: number;
+    };
+
+    const grouped = new Map<string, AnnexRow>();
+
+    allSales.forEach(s => {
+      if (!isDateInFiscalYear(s.created_at, vatFiscalYear.bsStartYear)) return;
+      const cust = s.customer_id ? cMap.get(s.customer_id) : null;
+      const partyName = (s.customer_name || cust?.name || "").trim();
+      const pan = (s.buyer_pan || cust?.pan || "").trim();
+      if (!partyName && !pan) return; // Skip anonymous walk-in sales without party or PAN
+      if (partyName.toLowerCase() === "walk-in" || partyName.toLowerCase() === "walk-in customer") {
+        if (!pan) return;
+      }
+
+      const key = `sales_${pan || partyName.toLowerCase()}`;
+      const total = Number(s.total || 0);
+      const vat = Number(s.vat_amount || 0);
+      const taxable = s.taxable_amount !== undefined && s.taxable_amount !== null
+        ? Number(s.taxable_amount)
+        : (vat > 0 ? Math.max(0, total - vat) : 0);
+      const nonTaxable = s.non_taxable_amount !== undefined && s.non_taxable_amount !== null
+        ? Number(s.non_taxable_amount)
+        : (vat > 0 ? 0 : total);
+
+      const prev = grouped.get(key) || {
+        key,
+        type: "sales" as const,
+        partyName: partyName || `PAN ${pan}`,
+        pan: pan || "—",
+        billCount: 0,
+        nonTaxable: 0,
+        taxable: 0,
+        vat: 0,
+        total: 0
+      };
+      prev.billCount += 1;
+      prev.nonTaxable += nonTaxable;
+      prev.taxable += taxable;
+      prev.vat += vat;
+      prev.total += total;
+      grouped.set(key, prev);
+    });
+
+    allPurchases.forEach(p => {
+      if (!isDateInFiscalYear(p.created_at, vatFiscalYear.bsStartYear)) return;
+      const supp = p.supplier_id ? sMap.get(p.supplier_id) : null;
+      const partyName = (p.supplier_name || supp?.name || "").trim();
+      const pan = (p.supplier_pan || supp?.pan || "").trim();
+      if (!partyName && !pan) return;
+
+      const key = `purchase_${pan || partyName.toLowerCase()}`;
+      const total = Number(p.total || 0);
+      const vat = Number(p.vat_amount ?? (p.is_vat_bill ? +(total - total / 1.13).toFixed(2) : 0));
+      const taxable = p.taxable_amount !== undefined && p.taxable_amount !== null
+        ? Number(p.taxable_amount)
+        : (vat > 0 ? Math.max(0, total - vat) : 0);
+      const nonTaxable = p.non_taxable_amount !== undefined && p.non_taxable_amount !== null
+        ? Number(p.non_taxable_amount)
+        : (vat > 0 ? 0 : total);
+
+      const prev = grouped.get(key) || {
+        key,
+        type: "purchase" as const,
+        partyName: partyName || `PAN ${pan}`,
+        pan: pan || "—",
+        billCount: 0,
+        nonTaxable: 0,
+        taxable: 0,
+        vat: 0,
+        total: 0
+      };
+      prev.billCount += 1;
+      prev.nonTaxable += nonTaxable;
+      prev.taxable += taxable;
+      prev.vat += vat;
+      prev.total += total;
+      grouped.set(key, prev);
+    });
+
+    const allRows = Array.from(grouped.values()).sort((a, b) => b.total - a.total);
+    const overThreshold = allRows.filter(r => (r.nonTaxable + r.taxable) >= 100000 || r.total >= 100000);
+    return {
+      rows: annex13ShowAll ? allRows : overThreshold,
+      totalAllCount: allRows.length,
+      overThresholdCount: overThreshold.length
+    };
+  }, [allSales, allPurchases, customers, suppliers, vatFiscalYear, annex13ShowAll]);
+
+  const exportAnnex13Excel = async () => {
+    try {
+      const XLSX = await import("xlsx");
+      const sheetRows = annex13Data.rows.map((r, idx) => ({
+        "S.N. (क्र.सं.)": idx + 1,
+        "Type (प्रकार)": r.type === "sales" ? "Sales (बिक्री)" : "Purchase (खरिद)",
+        "Party Name (पार्टीको नाम)": r.partyName,
+        "PAN / VAT No.": r.pan,
+        "Bill Count (बिल संख्या)": r.billCount,
+        "Non-Taxable (कर छुट)": +r.nonTaxable.toFixed(2),
+        "Taxable Amount (करयोग्य)": +r.taxable.toFixed(2),
+        "13% VAT (भ्याट)": +r.vat.toFixed(2),
+        "Total Amount (कुल रकम)": +r.total.toFixed(2)
+      }));
+      const ws = XLSX.utils.json_to_sheet(sheetRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Annex-13");
+      const safeFy = vatFiscalYear.shortCode.replace("/", "-");
+      XLSX.writeFile(wb, `IRD_Annex13_FY_${safeFy}.xlsx`);
+      toast.success(`Annex-13 Excel (${annex13Data.rows.length} parties) exported!`);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to export Annex-13");
+    }
+  };
 
   const regMonthLabel = regPeriodMode === "all"
     ? "सबै समय (All Records)"
@@ -3753,6 +3881,95 @@ const Reports = () => {
                     </div>
                   </div>
                 )}
+              </div>
+            </Card>
+
+            {/* Section 4: IRD Annex-13 (अनुसूची १३ - वार्षिक पार्टीगत विवरण) */}
+            <Card className="p-4 sm:p-5 shadow-card border border-border/40 overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-bold text-sm text-foreground">४. अनुसूची–१३ (IRD Annex-13 · {vatFiscalYear.labelNp})</h3>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                      ≥ रु. १,००,००० ({annex13Data.overThresholdCount} पार्टी)
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    आर्थिक वर्ष {vatFiscalYear.labelNp} भित्र रु. १ लाख वा सोभन्दा बढीको पार्टीगत खरिद/बिक्री कारोबार विवरण
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={annex13ShowAll ? "default" : "outline"}
+                    onClick={() => setAnnex13ShowAll(v => !v)}
+                    className="h-8 text-xs"
+                  >
+                    {annex13ShowAll
+                      ? `सबै पार्टी (${annex13Data.totalAllCount})`
+                      : `≥ रु. १ लाख मात्र (${annex13Data.overThresholdCount})`}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={exportAnnex13Excel}
+                    disabled={annex13Data.rows.length === 0}
+                    className="h-8 text-xs gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                    Excel Export
+                  </Button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto border rounded-xl">
+                <table className="w-full text-xs">
+                  <thead className="bg-muted/70 border-b">
+                    <tr className="text-left text-[11px] text-muted-foreground">
+                      <th className="py-2.5 px-3 font-semibold">#</th>
+                      <th className="py-2.5 px-3 font-semibold">प्रकार (Type)</th>
+                      <th className="py-2.5 px-3 font-semibold">पार्टीको नाम</th>
+                      <th className="py-2.5 px-3 font-semibold">PAN / VAT</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">बिल</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">कर छुट</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">करयोग्य</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">१३% भ्याट</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">कुल कारोबार</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {annex13Data.rows.map((r, idx) => (
+                      <tr key={r.key} className="hover:bg-muted/40">
+                        <td className="py-2 px-3 text-muted-foreground">{idx + 1}</td>
+                        <td className="py-2 px-3">
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            r.type === "sales"
+                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                              : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                          }`}>
+                            {r.type === "sales" ? "बिक्री (Sales)" : "खरिद (Purchase)"}
+                          </span>
+                        </td>
+                        <td className="py-2 px-3 font-medium text-foreground">{r.partyName}</td>
+                        <td className="py-2 px-3 font-mono text-muted-foreground">{r.pan}</td>
+                        <td className="py-2 px-3 text-right font-mono">{r.billCount}</td>
+                        <td className="py-2 px-3 text-right font-mono">{fmt(r.nonTaxable)}</td>
+                        <td className="py-2 px-3 text-right font-mono">{fmt(r.taxable)}</td>
+                        <td className="py-2 px-3 text-right font-mono">{fmt(r.vat)}</td>
+                        <td className="py-2 px-3 text-right font-mono font-bold text-foreground">{fmt(r.total)}</td>
+                      </tr>
+                    ))}
+                    {annex13Data.rows.length === 0 && (
+                      <tr>
+                        <td colSpan={9} className="py-6 text-center text-muted-foreground">
+                          यस आर्थिक वर्षमा रु. १,००,००० भन्दा माथिको पार्टीगत कारोबार भेटिएन।
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </Card>
           </TabsContent>

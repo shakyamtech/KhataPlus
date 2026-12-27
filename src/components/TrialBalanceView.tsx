@@ -120,6 +120,12 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
       return t >= fyStartMs && t <= fyEndMs;
     };
 
+    const isPriorToSelectedFY = (doc: any) => {
+      const t = getDocTimestamp(doc);
+      if (t === null) return false;
+      return t < fyStartMs;
+    };
+
     // Cumulative balance-sheet filters (up to fiscal year cutoff)
     const fCashDocs = cashDocs.filter(isBeforeOrAtCutoff);
     const fVouchers = vouchers.filter(isBeforeOrAtCutoff);
@@ -539,6 +545,71 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
       });
     }
 
+    // Prior-year Retained Earnings (so multi-year Trial Balance stays balanced)
+    const priorSalesDocs = salesDocs.filter(isPriorToSelectedFY);
+    const priorPurchasesDocs = purchasesDocs.filter(isPriorToSelectedFY);
+    const priorCashDocs = cashDocs.filter(isPriorToSelectedFY);
+    const priorVouchers = vouchers.filter(isPriorToSelectedFY);
+    const priorStockAdjDocs = stockAdjDocs.filter(isPriorToSelectedFY);
+
+    let priorRetainedEarnings = 0;
+    if (priorSalesDocs.length > 0 || priorPurchasesDocs.length > 0 || priorCashDocs.length > 0 || priorVouchers.length > 0) {
+      const priorCreditNoteNet = priorVouchers
+        .filter(v => v.voucher_type === "credit_note")
+        .reduce((s, v: any) => s + Math.max(0, +(v.amount || 0) - +(v.tax_amount || 0)), 0);
+      const priorRev = Math.max(
+        0,
+        priorSalesDocs.reduce((s, r: any) => s + (+r.total - +(r.vat_amount || 0)), 0) - priorCreditNoteNet
+      );
+      const priorCogs = priorSalesDocs.reduce((s, r: any) => s + +(r.cost_total || 0), 0);
+
+      let priorVoucherExp = 0;
+      priorVouchers.forEach(v => {
+        const impacts = getVoucherAccountImpacts(v);
+        impacts.forEach(imp => {
+          if (expAccounts.some(e => imp.account_id === e.id || (e.name && imp.account_name && e.name.trim().toLowerCase() === imp.account_name.trim().toLowerCase()))) {
+            priorVoucherExp += (imp.debit - imp.credit);
+          }
+        });
+      });
+
+      const priorCashExp = priorCashDocs.filter((c: any) => {
+        if (c.direction !== "out") return false;
+        const cat = (c.category || "").toLowerCase();
+        if (nonExpenseCats.includes(cat)) return false;
+        if (c.account_group && ["fixed_asset", "loan", "loan_repayment", "drawings", "capital"].includes(c.account_group)) return false;
+        return true;
+      }).reduce((s, r: any) => s + +r.amount, 0);
+
+      const priorWastage = priorStockAdjDocs
+        .filter(d => d.responsibility === "loss")
+        .reduce((s, r: any) => s + Number(r.total_value || 0), 0);
+
+      const priorPurDisc = priorPurchasesDocs.reduce((s, p: any) => s + Number(p.discount || 0), 0);
+      let priorOtherInc = 0;
+      let priorHasDiscAcc = false;
+      incomeAccounts.forEach(inc => {
+        let bal = 0;
+        priorVouchers.forEach(v => {
+          const impacts = getVoucherAccountImpacts(v);
+          impacts.forEach(imp => {
+            if (imp.account_id === inc.id || (inc.name && imp.account_name && inc.name.trim().toLowerCase() === imp.account_name.trim().toLowerCase())) {
+              bal += (imp.credit - imp.debit);
+            }
+          });
+        });
+        const isDisc = (inc.name || "").toLowerCase().includes("discount") || (inc.name || "").includes("छुट");
+        if (isDisc) {
+          priorHasDiscAcc = true;
+          if (priorPurDisc > 0 && bal < priorPurDisc) bal = priorPurDisc;
+        }
+        priorOtherInc += bal;
+      });
+      if (!priorHasDiscAcc) priorOtherInc += priorPurDisc;
+
+      priorRetainedEarnings = priorRev - priorCogs - priorVoucherExp - priorCashExp - priorWastage + priorOtherInc;
+    }
+
     // Construct unified Trial Balance Ledger Rows
     const rows: { id: string; name: string; group: string; debit: number; credit: number }[] = [];
 
@@ -694,6 +765,19 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
 
     // Capital
     capitalRows.forEach(c => rows.push(c));
+
+    // Prior-year Retained Earnings (Multi-Year Carry-Forward)
+    if (Math.round(priorRetainedEarnings * 100) / 100 !== 0) {
+      rows.push({
+        id: "retained_earnings_prior",
+        name: priorRetainedEarnings >= 0
+          ? (lang === "NEP" ? "अघिल्लो वर्षको संचित नाफा (Retained Earnings)" : "Retained Earnings (Prior Years)")
+          : (lang === "NEP" ? "अघिल्लो वर्षको संचित नोक्सान (Accumulated Loss)" : "Accumulated Loss (Prior Years)"),
+        group: lang === "NEP" ? "पुँजी खाता" : "Capital Account",
+        debit: priorRetainedEarnings < 0 ? Math.abs(priorRetainedEarnings) : 0,
+        credit: priorRetainedEarnings > 0 ? priorRetainedEarnings : 0
+      });
+    }
 
     // Sales Revenue
     if (revenue > 0) {
