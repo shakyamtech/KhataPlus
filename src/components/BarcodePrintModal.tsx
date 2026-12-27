@@ -61,7 +61,6 @@ export function BarcodePrintModal({
   onProductsUpdated
 }: BarcodePrintModalProps) {
   const { lang } = useLanguage();
-  if (!open) return null;
   // Search & Filter
   const [search, setSearch] = useState("");
   const [onlyWithBarcodes, setOnlyWithBarcodes] = useState(false);
@@ -308,6 +307,8 @@ export function BarcodePrintModal({
 
     printBarcodeStickers(printItems, config);
   };
+
+  if (!open) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

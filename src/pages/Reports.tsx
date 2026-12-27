@@ -28,6 +28,7 @@ import { PeriodLockCard } from "@/components/PeriodLockCard";
 import { BankReconciliationView } from "@/components/BankReconciliationView";
 import { TdsSummaryView } from "@/components/TdsSummaryView";
 import { AccountingHealthCheckCard } from "@/components/AccountingHealthCheckCard";
+import { StockSnapshotCard } from "@/components/StockSnapshotCard";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -3990,6 +3991,7 @@ const Reports = () => {
         <TabsContent value="compliance" className="space-y-5">
           <AccountingHealthCheckCard />
           <PeriodLockCard />
+          <StockSnapshotCard />
           <BankReconciliationView />
           <TdsSummaryView />
         </TabsContent>
