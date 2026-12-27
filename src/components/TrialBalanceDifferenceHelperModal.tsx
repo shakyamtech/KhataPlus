@@ -120,7 +120,7 @@ export function TrialBalanceDifferenceHelperModal({
 
     // Only flag missing Purchase Discount Credit when Debits actually exceed Credits
     // (and avoid suggesting a duplicate credit when TrialBalanceView already auto-includes purchase_discount_auto).
-    const isDebitHigher = totalDebit > totalCredit;
+    const isDebitHigher = totalDebits > totalCredits;
     if (isDebitHigher && unrecordedDiscount > 0.5) {
       explainedDifference += unrecordedDiscount;
       list.push({
