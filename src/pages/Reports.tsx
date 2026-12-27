@@ -31,6 +31,7 @@ import { AccountingHealthCheckCard } from "@/components/AccountingHealthCheckCar
 import { StockSnapshotCard } from "@/components/StockSnapshotCard";
 import { YearEndExcelPackCard } from "@/components/YearEndExcelPackCard";
 import { InvoiceDesignerCard } from "@/components/InvoiceDesignerCard";
+import { ExpiryReportCard } from "@/components/ExpiryReportCard";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -3964,7 +3965,15 @@ const Reports = () => {
                           </span>
                         </td>
                         <td className="py-2 px-3 font-medium text-foreground">{r.partyName}</td>
-                        <td className="py-2 px-3 font-mono text-muted-foreground">{r.pan}</td>
+                        <td className="py-2 px-3 font-mono">
+                          {(!r.pan || r.pan === "—") ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-bold">
+                              Missing PAN
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground">{r.pan}</span>
+                          )}
+                        </td>
                         <td className="py-2 px-3 text-right font-mono">{r.billCount}</td>
                         <td className="py-2 px-3 text-right font-mono">{fmt(r.nonTaxable)}</td>
                         <td className="py-2 px-3 text-right font-mono">{fmt(r.taxable)}</td>
@@ -3993,6 +4002,7 @@ const Reports = () => {
         <TabsContent value="compliance" className="space-y-5">
           <YearEndExcelPackCard />
           <AccountingHealthCheckCard />
+          <ExpiryReportCard />
           <PeriodLockCard />
           <StockSnapshotCard />
           <InvoiceDesignerCard />

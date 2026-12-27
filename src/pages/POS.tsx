@@ -136,6 +136,75 @@ const POS = () => {
     setBillDate(adStr);
   };
   const [busy, setBusy] = useState(false);
+
+  // Save Draft / Hold Bill (localStorage, zero impact on invoice sequences)
+  type PosDraft = {
+    id: string;
+    label: string;
+    createdAt: string;
+    customerId: string;
+    discount: string;
+    discountType: "flat" | "percent";
+    cart: CartItem[];
+    total: number;
+  };
+  const draftStorageKey = `khataplus_pos_drafts_${user?.uid || "guest"}`;
+  const [drafts, setDrafts] = useState<PosDraft[]>(() => {
+    try {
+      const raw = localStorage.getItem(draftStorageKey);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [draftsDialogOpen, setDraftsDialogOpen] = useState(false);
+
+  const persistDrafts = (next: PosDraft[]) => {
+    setDrafts(next);
+    try {
+      localStorage.setItem(draftStorageKey, JSON.stringify(next));
+    } catch {
+      // ignore quota errors
+    }
+  };
+
+  const holdCurrentCartAsDraft = () => {
+    if (cart.length === 0) return;
+    const custName = customerId !== "walk-in"
+      ? (customers.find((c: any) => c.id === customerId)?.name || "Customer")
+      : "Walk-in";
+    const draftTotal = cart.reduce((s, i) => s + Number(i.qty) * Number(i.sell_price), 0);
+    const newDraft: PosDraft = {
+      id: `draft_${Date.now()}`,
+      label: `${custName} (${cart.length} items)`,
+      createdAt: new Date().toISOString(),
+      customerId,
+      discount,
+      discountType,
+      cart,
+      total: draftTotal
+    };
+    persistDrafts([newDraft, ...drafts]);
+    setCart([]);
+    setCustomerId("walk-in");
+    setDiscount("");
+    toast.success(lang === "NEP" ? "बिल Draft मा सुरक्षित राखियो!" : "Bill saved as draft!");
+  };
+
+  const resumeDraft = (draft: PosDraft) => {
+    setCart(draft.cart);
+    setCustomerId(draft.customerId || "walk-in");
+    setDiscount(draft.discount || "");
+    setDiscountType(draft.discountType || "flat");
+    persistDrafts(drafts.filter(d => d.id !== draft.id));
+    setDraftsDialogOpen(false);
+    toast.success(lang === "NEP" ? "Draft बिल फेरि खुल्यो!" : "Draft resumed!");
+  };
+
+  const deleteDraft = (id: string) => {
+    persistDrafts(drafts.filter(d => d.id !== id));
+    toast.success(lang === "NEP" ? "Draft हटाइयो" : "Draft deleted");
+  };
   const [customerQuery, setCustomerQuery] = useState("");
   const [customerSuggestionsOpen, setCustomerSuggestionsOpen] = useState(false);
   const customerContainerRef = useRef<HTMLDivElement>(null);
@@ -1228,6 +1297,28 @@ const POS = () => {
                 <span>+ सामान थप्नुहोस्</span>
               </button>
 
+              {/* Hold / Resume Draft Bills */}
+              {cart.length > 0 && (
+                <button
+                  type="button"
+                  onClick={holdCurrentCartAsDraft}
+                  className="text-[11px] font-semibold px-2 py-1 rounded-md border border-amber-400/50 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-all"
+                  title="Hold current bill as draft"
+                >
+                  {lang === "NEP" ? "Hold" : "Hold"}
+                </button>
+              )}
+              {drafts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setDraftsDialogOpen(true)}
+                  className="text-[11px] font-semibold px-2 py-1 rounded-md border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition-all"
+                  title="Open saved draft bills"
+                >
+                  {lang === "NEP" ? `Drafts (${drafts.length})` : `Drafts (${drafts.length})`}
+                </button>
+              )}
+
               {/* Compact Date Picker Popover */}
               <Popover>
                 <PopoverTrigger asChild>
@@ -1927,6 +2018,43 @@ const POS = () => {
       </Dialog>
 
       {/* Camera Barcode Scanner Modal */}
+      {/* Draft Bills Dialog */}
+      <Dialog open={draftsDialogOpen} onOpenChange={setDraftsDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{lang === "NEP" ? "सुरक्षित गरिएका Draft बिलहरू" : "Saved Draft Bills"}</DialogTitle>
+            <DialogDescription>
+              {lang === "NEP"
+                ? "अधूरो बिल फेरि खोलेर पूरा गर्नुहोस् (स्टक वा बिल नम्बरमा असर पर्दैन)।"
+                : "Resume a held bill to complete checkout. Drafts do not consume invoice numbers."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 max-h-80 overflow-y-auto">
+            {drafts.map(d => (
+              <div key={d.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg border bg-muted/30 text-xs">
+                <div className="min-w-0">
+                  <div className="font-semibold truncate">{d.label}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono">
+                    {format(new Date(d.createdAt), "dd MMM hh:mm a")} · {fmt(d.total)}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Button size="sm" className="h-7 text-[11px] px-2.5" onClick={() => resumeDraft(d)}>
+                    {lang === "NEP" ? "खोल्नुहोस्" : "Resume"}
+                  </Button>
+                  <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-rose-500" onClick={() => deleteDraft(d.id)}>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+            {drafts.length === 0 && (
+              <div className="text-center text-xs text-muted-foreground py-4">No drafts saved.</div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <CameraBarcodeScannerModal
         open={cameraScannerOpen}
         onClose={() => setCameraScannerOpen(false)}
