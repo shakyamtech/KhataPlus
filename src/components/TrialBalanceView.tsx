@@ -201,9 +201,17 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
       }
     });
 
-    // 4. Sales Revenue & Cost of Goods Sold & VAT Balance
-    const outputVat = fSalesDocsCumulative.reduce((s, r: any) => s + +(r.vat_amount || 0), 0);
-    const inputVat = fPurchasesDocsCumulative.reduce((s, p: any) => s + +(p.vat_amount || (p.is_vat_bill ? (+p.total - +p.total / 1.13) : 0)), 0);
+    // 4. Sales Revenue & Cost of Goods Sold & VAT Balance (adjusted for Credit/Debit Note returns)
+    const creditNotesCum = fVouchers.filter(v => v.voucher_type === "credit_note");
+    const debitNotesCum = fVouchers.filter(v => v.voucher_type === "debit_note");
+    const creditNotesPeriod = pVouchers.filter(v => v.voucher_type === "credit_note");
+
+    const outputVat =
+      fSalesDocsCumulative.reduce((s, r: any) => s + +(r.vat_amount || 0), 0) -
+      creditNotesCum.reduce((s, v: any) => s + +(v.tax_amount || 0), 0);
+    const inputVat =
+      fPurchasesDocsCumulative.reduce((s, p: any) => s + +(p.vat_amount || (p.is_vat_bill ? (+p.total - +p.total / 1.13) : 0)), 0) -
+      debitNotesCum.reduce((s, v: any) => s + +(v.tax_amount || 0), 0);
     let vatPaid = 0;
     fVouchers.forEach(v => {
       const impacts = getVoucherAccountImpacts(v);
@@ -218,7 +226,11 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
     const vatReceivable = netVat < 0 ? Math.abs(netVat) : 0;
     
     // Revenue and COGS are for the selected Fiscal Year period
-    const revenue = pSalesDocs.reduce((s, r: any) => s + (+r.total - +(r.vat_amount || 0)), 0);
+    const creditNoteNetRev = creditNotesPeriod.reduce((s, v: any) => s + Math.max(0, +(v.amount || 0) - +(v.tax_amount || 0)), 0);
+    const revenue = Math.max(
+      0,
+      pSalesDocs.reduce((s, r: any) => s + (+r.total - +(r.vat_amount || 0)), 0) - creditNoteNetRev
+    );
     const cogs = pSalesDocs.reduce((s, r: any) => s + +(r.cost_total || 0), 0);
 
     // 5. Bank Accounts
@@ -374,6 +386,15 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
       .filter((c: any) => c.direction === "in" && (capitalCats.includes((c.category || "").toLowerCase()) || c.account_group === "capital"))
       .reduce((s, r: any) => s + +r.amount, 0);
 
+    // Offset single-sided Party Opening Balances (receivable = +Credit Equity, payable = -Credit Equity)
+    const partyOpeningEquityOffset = fLedgerDocs.reduce((s: number, e: any) => {
+      if (!String(e.note || "").startsWith("Opening Balance")) return s;
+      const amt = Number(e.amount || 0);
+      if (e.entry_type === "debit") return s + amt;
+      if (e.entry_type === "credit") return s - amt;
+      return s;
+    }, 0);
+
     const capitalRows = capitalAccounts.map((c, idx) => {
       let bal = Number(c.opening_balance || 0);
       fVouchers.forEach(v => {
@@ -386,7 +407,7 @@ export default function TrialBalanceView({ hideHeaderCard }: TrialBalanceViewPro
           if (isCap) bal += (imp.credit - imp.debit);
         });
       });
-      if (idx === 0) bal += cashCapital;
+      if (idx === 0) bal += cashCapital + partyOpeningEquityOffset;
       return {
         id: c.id,
         name: c.name,

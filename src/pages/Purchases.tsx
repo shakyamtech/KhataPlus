@@ -819,7 +819,7 @@ const Purchases = () => {
       }
 
       const batch = writeBatch(db);
-      const purchaseRef = doc(collection(db, "purchases"));
+      const purchaseRef = editingId ? doc(db, "purchases", editingId) : doc(collection(db, "purchases"));
       const effectiveDate = purchaseDate
         ? new Date(`${purchaseDate}T12:00:00`).toISOString()
         : new Date().toISOString();
@@ -999,13 +999,25 @@ const Purchases = () => {
 
       const cashQ = query(collection(db, "cash_transactions"), where("reference_id", "==", id));
       const cashSnap = await getDocs(cashQ);
-      cashSnap.docs.forEach((d) => batch.delete(d.ref));
+      cashSnap.docs.forEach((d) => {
+        const data = d.data();
+        // On edit (silent = true), preserve external settlement cash_transactions linked to vouchers
+        if (silent && data.voucher_id) return;
+        batch.delete(d.ref);
+      });
 
       const lQ = query(collection(db, "ledger_entries"), where("reference_id", "==", id));
       const lSnap = await getDocs(lQ);
-      lSnap.docs.forEach((d) => batch.delete(d.ref));
+      lSnap.docs.forEach((d) => {
+        const data = d.data();
+        // On edit (silent = true), preserve external settlements & debit/credit notes linked to this bill
+        if (silent && (data.voucher_id || data.is_settlement || data.entry_type === "debit_note" || data.entry_type === "credit_note")) return;
+        batch.delete(d.ref);
+      });
 
-      batch.delete(doc(db, "purchases", id));
+      if (!silent) {
+        batch.delete(doc(db, "purchases", id));
+      }
 
       await batch.commit();
 

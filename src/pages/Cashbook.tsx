@@ -318,7 +318,7 @@ const Cashbook = () => {
         const partyEntries = ledger.filter((e: any) => e.party_id === partyId);
         const bal = partyEntries.reduce((acc: number, e: any) => {
           const isDebt = ["sale", "purchase", "debit", "credit"].includes(e.entry_type);
-          const isPayment = ["payment_in", "payment_out", "payment"].includes(e.entry_type);
+          const isPayment = ["payment_in", "payment_out", "payment", "credit_note", "debit_note"].includes(e.entry_type);
           if (isDebt) return acc + Number(e.amount);
           if (isPayment) return acc - Number(e.amount);
           return acc;
@@ -564,6 +564,25 @@ const Cashbook = () => {
   };
 
   const openEdit = (r: any) => {
+    const cat = (r.category || "").toLowerCase();
+    const isLinkedSystemEntry =
+      Boolean(r.voucher_id || r.reference_id) ||
+      [
+        "sale", "sales", "purchase", "purchases",
+        "voucher_payment", "voucher_receipt",
+        "contra_bank_deposit", "contra_bank_withdrawal",
+        "sales_refund", "purchase_refund"
+      ].includes(cat);
+
+    if (isLinkedSystemEntry) {
+      toast.info(
+        lang === "NEP"
+          ? "यो कारोबार बिल/भाउचर/पार्टी खातासँग जोडिएको छ। सच्याउनुपरेमा सम्बन्धित मेनु (Purchases / Parties / Accounting) बाट सच्याउनुहोस् वा मेटाएर पुनः प्रविष्ट गर्नुहोस्।"
+          : "This entry is linked to a Bill, Voucher, or Party Ledger. Please edit it from its source module (Purchases / Parties / Accounting) or delete and re-enter it to keep accounts balanced."
+      );
+      return;
+    }
+
     setEditId(r.id); setDirection(r.direction); setAmount(String(r.amount));
     setCategory(r.category || ""); setNote(r.note ?? ""); setPartyId(r.party_id); setPaymentMode(r.payment_mode || "cash");
     setCategoryDialogOpen(false); setNewCatName("");

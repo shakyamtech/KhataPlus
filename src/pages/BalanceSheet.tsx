@@ -304,6 +304,13 @@ const BalanceSheet = ({ hideHeader, onNavigateToTrial }: BalanceSheetProps = {})
         // 5. Capital adjustments from Accounts & Vouchers
         const capitalAccounts = accounts.filter((a: any) => a.group === "capital");
         let capitalExtra = capitalAccounts.reduce((s: number, a: any) => s + Number(a.opening_balance || 0), 0);
+        // Offset single-sided Party Opening Balances so Balance Sheet stays balanced
+        ledger.forEach((e: any) => {
+          if (!String(e.note || "").startsWith("Opening Balance")) return;
+          const amt = Number(e.amount || 0);
+          if (e.entry_type === "debit") capitalExtra += amt;
+          else if (e.entry_type === "credit") capitalExtra -= amt;
+        });
         vouchers.forEach((v: any) => {
           const impacts = getVoucherAccountImpacts(v);
           impacts.forEach(imp => {

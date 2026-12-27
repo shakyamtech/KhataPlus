@@ -323,7 +323,7 @@ export const PartiesPage = ({ type }: { type: "customer" | "supplier" }) => {
         const partyEntries = l.filter((e: any) => e.party_id === party.id);
         const balance = partyEntries.reduce((acc: number, e: any) => {
           const isDebt = ["sale", "purchase", "debit", "credit"].includes(e.entry_type);
-          const isPayment = ["payment_in", "payment_out", "payment"].includes(e.entry_type);
+          const isPayment = ["payment_in", "payment_out", "payment", "credit_note", "debit_note"].includes(e.entry_type);
           if (isDebt) return acc + Number(e.amount);
           if (isPayment) return acc - Number(e.amount);
           return acc;
@@ -428,7 +428,7 @@ export const PartiesPage = ({ type }: { type: "customer" | "supplier" }) => {
 
         // Available payments for customer (chronologically)
         const paymentEntries = ledgerData
-          .filter((l: any) => l.entry_type === "payment_in" || l.entry_type === "payment")
+          .filter((l: any) => ["payment_in", "payment", "credit_note"].includes(l.entry_type))
           .sort((a: any, b: any) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime());
         const paymentConsumed = new Map<string, number>();
 
@@ -716,7 +716,7 @@ export const PartiesPage = ({ type }: { type: "customer" | "supplier" }) => {
 
         // Available payments for supplier (chronologically)
         const paymentEntries = ledgerData
-          .filter((l: any) => l.entry_type === "payment_out" || l.entry_type === "payment")
+          .filter((l: any) => ["payment_out", "payment", "debit_note"].includes(l.entry_type))
           .sort((a: any, b: any) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime());
         const paymentConsumed = new Map<string, number>();
 
