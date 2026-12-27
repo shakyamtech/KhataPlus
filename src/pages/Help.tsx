@@ -906,6 +906,110 @@ const GUIDE_MODULES: GuideModule[] = [
         ]
       }
     ]
+  },
+  {
+    id: "compliance-audit-tools",
+    icon: ShieldCheck,
+    titleNep: "१२. लेखा जाँच, बैंक मिलान, eTDS र अनुसूची–१३ (Audit & Compliance)",
+    titleEng: "12. Compliance, Audit & Reconciliation Tools",
+    descNep: "Accounting Health Check, Year-End Period Lock, Closing Stock Snapshot, Bank Reconciliation, eTDS Summary र IRD Annex-13 को पूर्ण प्रयोग विधि।",
+    descEng: "Complete guide to Accounting Health Check, Year-End Period Lock, Closing Stock Snapshot, Bank Reconciliation, eTDS Summary, and IRD Annex-13.",
+    color: "text-emerald-500",
+    bgColor: "bg-emerald-500/10",
+    badgeNep: "नयाँ / अडिट",
+    badgeEng: "New / Audit",
+    topics: [
+      {
+        id: "bank-reconciliation-guide",
+        titleNep: "बैंक स्टेटमेन्ट मिलान (Bank Reconciliation) कसरी गर्ने?",
+        titleEng: "How to Use Bank Reconciliation?",
+        summaryNep: "KhataPlus को बैंक हिसाब र बैंकको मोबाइल एप / पासबुकको वास्तविक पैसा टिक (✓) लगाएर दाँज्ने तरिका।",
+        summaryEng: "Match your KhataPlus Bank Book against your actual bank statement using a simple tick (✓) checklist.",
+        actionLink: "/reports?tab=compliance",
+        actionLabelNep: "Bank Recon खोल्नुहोस्",
+        actionLabelEng: "Open Bank Recon",
+        stepsNep: [
+          "१. Reports > 'Bank Recon / eTDS' ट्याबमा जानुहोस् र आफ्नो बैंक खाता तथा मिति छान्नुहोस्।",
+          "२. बैंकको मोबाइल एप / पासबुकमा देखिने वास्तविक पैसा 'Statement Balance' बक्समा लेख्नुहोस्।",
+          "३. बैंक स्टेटमेन्टमा आइसकेका जम्मा (हरियो) र खर्च/चेक (रातो) कारोबारहरूमा बायाँपट्टिको बक्समा tick (✓) लगाउनुहोस्।",
+          "४. साटिन बाँकी चेक वा जम्मामा tick नलगाउनुहोस् — सिस्टमले आफैँ Expected Statement देखाउँछ।",
+          "५. '✓ OK' देखिएपछि 'Save' बटन थिच्नुहोस्। (नोट: tick नलगाउँदा पनि मुख्य हिसाब बिग्रिँदैन।)"
+        ],
+        stepsEng: [
+          "1. Go to Reports > 'Bank Recon / eTDS' and select your bank account and cutoff date.",
+          "2. Enter the actual balance shown on your bank app/statement into 'Statement Balance'.",
+          "3. Tick (✓) each deposit and withdrawal that has already cleared on your bank statement.",
+          "4. Leave unpresented cheques or uncleared deposits unticked — KhataPlus calculates Expected Statement automatically.",
+          "5. Once '✓ OK' appears, click 'Save'. (Note: leaving entries unticked never alters your main books.)"
+        ],
+        tipsNep: "💡 यो केवल मिलान चेकलिस्ट हो — यसले Trial Balance वा Balance Sheet को रकम बिगार्दैन।",
+        tipsEng: "💡 Bank Reconciliation is a safe checklist tool — it does not modify your Trial Balance or Balance Sheet."
+      },
+      {
+        id: "etds-summary-guide",
+        titleNep: "eTDS Summary (स्रोतमा कर कट्टी) कहिले र कहाँ प्रयोग हुन्छ?",
+        titleEng: "When and Where to Use eTDS Summary?",
+        summaryNep: "घरभाडा (10%), सेवा शुल्क (1.5%/15%), ढुवानी (2.5%), र तलबमा काटिएको TDS रेकर्ड राखेर Excel निकाल्ने।",
+        summaryEng: "Track TDS deducted on house rent (10%), services (1.5%/15%), freight (2.5%), and salaries with Excel export.",
+        actionLink: "/reports?tab=compliance",
+        actionLabelNep: "eTDS Summary खोल्नुहोस्",
+        actionLabelEng: "Open eTDS Summary",
+        stepsNep: [
+          "१. घरभाडा, अडिटर/परामर्श शुल्क, वा ढुवानी तिर्दा पूरै पैसा नदिई कर काटेर (TDS) भुक्तानी गरिन्छ।",
+          "२. Reports > 'Bank Recon / eTDS' भित्र eTDS Summary मा मिति, पार्टीको नाम, PAN, TDS प्रकार, र कुल रकम (Gross) भर्नुहोस्।",
+          "३. सिस्टमले स्वतः TDS रकम गणना गर्छ — '+ Add TDS' थिचेर सेभ गर्नुहोस्।",
+          "४. हरेक महिनाको २५ गतेभित्र कर बुझाउँदा वा अडिटरलाई पठाउँदा 'Export eTDS Excel' बटनबाट Excel फाइल डाउनलोड गर्नुहोस्।"
+        ],
+        stepsEng: [
+          "1. Whenever you deduct TDS on rent, services, freight, or salaries before paying a vendor/landlord.",
+          "2. Open Reports > 'Bank Recon / eTDS' → eTDS Summary and enter date, party name, PAN, category, and gross amount.",
+          "3. KhataPlus computes the TDS automatically — click '+ Add TDS' to save.",
+          "4. Export monthly/annual records via 'Export eTDS Excel' for your auditor or IRD eTDS filing."
+        ],
+        tipsNep: "💡 यदि तपाइँको पसलले TDS काटेर भुक्तानी गर्दैन भने यो सेक्सन खाली छोड्दा पनि हुन्छ।",
+        tipsEng: "💡 Small shops that do not deduct TDS can safely leave this section empty."
+      },
+      {
+        id: "period-lock-health-snapshot",
+        titleNep: "Period Lock, Accounting Health Check र Closing Stock Snapshot",
+        titleEng: "Period Lock, Accounting Health Check & Closing Stock Snapshot",
+        summaryNep: "पुरानो आर्थिक वर्ष सुरक्षित राख्न Lock गर्ने, एक क्लिकमा किताब जाँच गर्ने, र असार मसान्तको स्टक मूल्य सेभ गर्ने।",
+        summaryEng: "Lock audited fiscal years, verify books for imbalances/duplicates in one click, and archive year-end stock value.",
+        actionLink: "/reports?tab=compliance",
+        actionLabelNep: "Audit Tools खोल्नुहोस्",
+        actionLabelEng: "Open Audit Tools",
+        stepsNep: [
+          "१. Accounting Health Check ('Verify Books'): एक क्लिकमा असन्तुलित भाउचर (Debit ≠ Credit), दोहोरिएको Cashbook entry, र अनाथ पार्टी लेजर पत्ता लगाउँछ।",
+          "२. Year-End Period Lock: अडिट सकिएपछि तोकिएको मिति (जस्तै असार मसान्त) सम्मको POS बिक्री, खरिद, र Cashbook मा गल्तीले पुरानो मितिको परिवर्तन रोक्न ताल्चा लगाउन मिल्छ।",
+          "३. FY Closing Stock Snapshot: आर्थिक वर्षको अन्त्यमा हालको कुल स्टक मूल्य सुरक्षित रेकर्डको रूपमा archive गरेर राख्न सकिन्छ।"
+        ],
+        stepsEng: [
+          "1. Accounting Health Check ('Verify Books'): Scans vouchers (Debit ≠ Credit), duplicate cashbook rows, and orphan party ledgers in one click.",
+          "2. Year-End Period Lock: Prevents accidental backdated POS sales, purchases, or cashbook edits on or before the locked date.",
+          "3. FY Closing Stock Snapshot: Archives your fiscal year-end stock valuation safely without altering live inventory."
+        ]
+      },
+      {
+        id: "ird-annex13-fy-numbering",
+        titleNep: "IRD अनुसूची–१३ (Annex-13), साउन १ Bill Reset र COPY Mark",
+        titleEng: "IRD Annex-13, Shrawan 1 Bill Reset & COPY OF ORIGINAL Reprint",
+        summaryNep: "वार्षिक रु. १ लाखभन्दा माथिको पार्टीगत कारोबार Excel export, साउन १ मा स्वतः १ बाट सुरु हुने बिल नम्बर, र reprint मा COPY मार्क।",
+        summaryEng: "Annual Rs. 1,00,000+ party-wise Annex-13 Excel export, automatic Shrawan 1 invoice sequence reset, and COPY watermark on reprints.",
+        actionLink: "/reports?tab=vat",
+        actionLabelNep: "VAT & Annex-13 खोल्नुहोस्",
+        actionLabelEng: "Open VAT & Annex-13",
+        stepsNep: [
+          "१. IRD Annex-13: Reports > VAT Reports को तल आर्थिक वर्ष अनुसार रु. १,००,००० वा सोभन्दा बढी कारोबार भएका ग्राहक/सप्लायर स्वतः देखिन्छन् र एक क्लिकमा Excel डाउनलोड हुन्छ।",
+          "२. साउन १ Bill Reset & Atomic Numbering: POS मा बिल काट्दा साउन १ बाट नयाँ आर्थिक वर्ष सुरु हुनासाथ बिल नम्बर स्वतः 1 बाट सुरु हुन्छ र २ वटा डिभाइसबाट एकैचोटि काट्दा पनि दोहोरिँदैन।",
+          "३. Reprint 'COPY OF ORIGINAL': पुरानो बिल पुनः प्रिन्ट गर्दा A4 र सानो Thermal दुवै बिलमा स्वतः 'COPY OF ORIGINAL' प्रिन्ट हुन्छ, र VAT पसलमा 'VAT No:' अनि Non-VAT पसलमा 'PAN No:' मात्र देखिन्छ।"
+        ],
+        stepsEng: [
+          "1. IRD Annex-13: Under Reports > VAT Reports, parties with Rs. 1,00,000+ annual transactions are automatically grouped with one-click Excel export.",
+          "2. Shrawan 1 Auto-Reset & Atomic Bill Numbers: POS uses atomic Firestore transactions so bill numbers never duplicate across devices and automatically reset to 1 every Shrawan 1.",
+          "3. Reprint 'COPY OF ORIGINAL': Reprinting any old bill marks both A4 and thermal receipts as 'COPY OF ORIGINAL', showing 'VAT No:' for VAT shops and 'PAN No:' for PAN-only shops."
+        ]
+      }
+    ]
   }
 ];
 
