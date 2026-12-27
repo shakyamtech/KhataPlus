@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatNepaliDate } from "@/lib/fiscalYear";
@@ -31,9 +31,9 @@ export const AuditTrailCard = () => {
     setLoading(true);
     try {
       const [sSnap, pSnap, vSnap] = await Promise.all([
-        getDocs(query(collection(db, "sales"), where("user_id", "==", user.uid), orderBy("created_at", "desc"), limit(25))),
-        getDocs(query(collection(db, "purchases"), where("user_id", "==", user.uid), orderBy("created_at", "desc"), limit(25))),
-        getDocs(query(collection(db, "vouchers"), where("user_id", "==", user.uid), orderBy("created_at", "desc"), limit(25)))
+        getDocs(query(collection(db, "sales"), where("user_id", "==", user.uid))),
+        getDocs(query(collection(db, "purchases"), where("user_id", "==", user.uid))),
+        getDocs(query(collection(db, "vouchers"), where("user_id", "==", user.uid)))
       ]);
 
       const merged: AuditRow[] = [];
