@@ -14,6 +14,7 @@ import { Plus, Minus, Trash2, ShoppingCart, Loader2, Check, ChevronsUpDown, Cale
 import { toast } from "sonner";
 import { printHTML, escapeHtml } from "@/lib/print";
 import { getShopInfo, ShopInfo } from "@/lib/shop";
+import { isDateLocked, getLockedPeriodMessage } from "@/lib/periodLock";
 import { printSaleInvoice } from "@/lib/invoicePrinter";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -817,6 +818,11 @@ const POS = () => {
       }
 
       const shop = await getShopInfo();
+      const checkDate = billDate ? new Date(`${billDate}T12:00:00`) : new Date();
+      if (isDateLocked(checkDate, shop.books_locked_until)) {
+        setBusy(false);
+        return toast.error(getLockedPeriodMessage(shop.books_locked_until!, lang));
+      }
       const isVatInvoice = Boolean(shop.is_vat_registered && invoiceType === "tax_invoice");
       const isAbbreviated = Boolean(shop.is_vat_registered && invoiceType === "abbreviated");
       const nonTaxableAmount = isVatInvoice ? calcNonTaxable : null;

@@ -13,7 +13,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGri
 import { format, startOfDay, subDays, subMonths, startOfMonth, endOfMonth } from "date-fns";
 import { getShopInfo, ShopInfo } from "@/lib/shop";
 import { printHTML, escapeHtml } from "@/lib/print";
-import { Printer, Receipt, FileText, ShoppingBag, ArrowDownRight, ArrowUpRight, Scale, ChevronLeft, ChevronRight, BookOpen, Search, AlertCircle, Info, Sparkles, X, Calendar, Landmark, ChevronDown, FileSpreadsheet, BarChart3, Package, LayoutDashboard, TrendingUp } from "lucide-react";
+import { Printer, Receipt, FileText, ShoppingBag, ArrowDownRight, ArrowUpRight, Scale, ChevronLeft, ChevronRight, BookOpen, Search, AlertCircle, Info, Sparkles, X, Calendar, Landmark, ChevronDown, FileSpreadsheet, BarChart3, Package, LayoutDashboard, TrendingUp, ShieldCheck } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { printSaleInvoice, printPurchaseVoucher } from "@/lib/invoicePrinter";
@@ -24,6 +24,9 @@ import { TrialBalanceView } from "@/components/TrialBalanceView";
 import { RatioAnalysisView } from "@/components/RatioAnalysisView";
 import { StockSummaryView } from "@/components/StockSummaryView";
 import { NepalTaxGuideView } from "@/components/NepalTaxGuideView";
+import { PeriodLockCard } from "@/components/PeriodLockCard";
+import { BankReconciliationView } from "@/components/BankReconciliationView";
+import { TdsSummaryView } from "@/components/TdsSummaryView";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -2038,6 +2041,10 @@ const Reports = () => {
                   <span>{lang === "NEP" ? "भ्याट रिपोर्ट" : "VAT Reports"}</span>
                 </TabsTrigger>
               )}
+              <TabsTrigger value="compliance" className="shrink-0 flex items-center gap-1.5 text-xs px-3.5 py-2 font-medium whitespace-nowrap rounded-lg data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs active:scale-95 transition-all">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                <span>{lang === "NEP" ? "बैंक मिलान / eTDS / Lock" : "Bank Recon / eTDS"}</span>
+              </TabsTrigger>
             </TabsList>
           </div>
           {/* Subtle mobile edge fade hint so users see more tabs exist to the right */}
@@ -3977,6 +3984,12 @@ const Reports = () => {
 
         <TabsContent value="taxguide" className="space-y-4">
           <NepalTaxGuideView lang={lang} onBackToRegisters={() => setActiveTab("registers")} />
+        </TabsContent>
+
+        <TabsContent value="compliance" className="space-y-5">
+          <PeriodLockCard />
+          <BankReconciliationView />
+          <TdsSummaryView />
         </TabsContent>
       </Tabs>
     </div>

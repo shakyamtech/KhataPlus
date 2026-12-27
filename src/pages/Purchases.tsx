@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { useBarcodeScanner } from "@/hooks/useBarcodeScanner";
 import { ProductFormModal } from "@/components/ProductFormModal";
 import { getShopInfo, ShopInfo } from "@/lib/shop";
+import { isDateLocked, getLockedPeriodMessage } from "@/lib/periodLock";
 import { printPurchaseVoucher } from "@/lib/invoicePrinter";
 import { formatNepaliDate, NEPALI_MONTHS, getDaysInBSMonth, bsToAdDateString, adToBsDateParts } from "@/lib/fiscalYear";
 import { getAccounts, Account } from "@/lib/accounting";
@@ -800,11 +801,16 @@ const Purchases = () => {
 
     setBusy(true);
     try {
+      const shop = await getShopInfo();
+      const checkDate = purchaseDate ? new Date(`${purchaseDate}T12:00:00`) : new Date();
+      if (isDateLocked(checkDate, shop.books_locked_until)) {
+        setBusy(false);
+        return toast.error(getLockedPeriodMessage(shop.books_locked_until!, "ENG"));
+      }
       if (editingId) {
         await removePurchase(editingId, true);
       }
 
-      const shop = await getShopInfo();
       let voucherNoToSave = editingVoucherNo;
       let voucherSeqToSave: number | null = editingVoucherSeq;
 

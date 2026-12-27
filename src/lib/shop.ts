@@ -41,6 +41,7 @@ export interface ShopInfo {
   entity_type?: "proprietorship" | "pvt_ltd";
   barcode_scan_sound?: "sweet_ding" | "sweet_bell" | "classic_beep" | "supermarket_chime" | "mute";
   default_profit_margin?: number;
+  books_locked_until?: string | null;
 }
 
 export const getShopInfo = async (): Promise<ShopInfo> => {
@@ -111,7 +112,8 @@ export const getShopInfo = async (): Promise<ShopInfo> => {
         entity_type: data.entity_type ?? "proprietorship",
         marital_status: data.marital_status ?? "single",
         barcode_scan_sound: soundVal,
-        default_profit_margin: data.default_profit_margin !== undefined ? Number(data.default_profit_margin) : undefined
+        default_profit_margin: data.default_profit_margin !== undefined ? Number(data.default_profit_margin) : undefined,
+        books_locked_until: data.books_locked_until || null
       };
     }
   } catch (e) {

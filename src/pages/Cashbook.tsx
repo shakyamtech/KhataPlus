@@ -16,6 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { toast } from "sonner";
 import { printHTML, escapeHtml } from "@/lib/print";
 import { getShopInfo } from "@/lib/shop";
+import { isDateLocked, getLockedPeriodMessage } from "@/lib/periodLock";
 import { format, subDays } from "date-fns";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CustomDatePicker } from "@/components/CustomDatePicker";
@@ -685,6 +686,12 @@ const Cashbook = () => {
 
     setBusy(true);
     try {
+      const shop = await getShopInfo();
+      const checkDate = entryDate ? new Date(entryDate) : new Date();
+      if (isDateLocked(checkDate, shop.books_locked_until)) {
+        setBusy(false);
+        return toast.error(getLockedPeriodMessage(shop.books_locked_until!, lang));
+      }
       const payload = {
         direction, amount: Number(amount), category, note: note || null,
         party_id: partyId, party_name: pName, payment_mode: paymentMode,
