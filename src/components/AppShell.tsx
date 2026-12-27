@@ -1813,6 +1813,33 @@ export const AppShell = () => {
                             </div>
                         </div>
 
+                        {/* Invoice Designer Shortcut */}
+                        <div className="pt-4 border-t border-primary/20 mt-6 space-y-2.5 bg-primary/5 rounded-xl p-4 border">
+                            <div className="text-sm font-semibold text-primary flex items-center justify-between">
+                                <span className="flex items-center gap-1.5">
+                                    <Palette className="h-4 w-4" />
+                                    {lang === "NEP" ? "बिल डिजाइनर (Invoice Designer)" : "Invoice Designer"}
+                                </span>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-7 px-2.5 text-xs border-primary/30 text-primary hover:bg-primary/10"
+                                    onClick={() => {
+                                        setShopOpen(false);
+                                        navigate("/reports?tab=compliance");
+                                    }}
+                                >
+                                    {lang === "NEP" ? "डिजाइन खोल्नुहोस्" : "Open Designer"}
+                                </Button>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                                {lang === "NEP"
+                                    ? "बिलमा Logo देखाउने, रङ (Accent Color), Classic / Modern / Minimal ढाँचा र Footer सन्देश Live Preview सहित मिलाउनुहोस्।"
+                                    : "Customize your bill logo visibility, accent color, Classic / Modern / Minimal layout, and footer note with live preview."}
+                            </p>
+                        </div>
+
                         {/* Data Backup & Restore Shortcut */}
                         <div className="pt-4 border-t border-emerald-500/20 mt-6 space-y-2.5 bg-emerald-500/5 rounded-xl p-4 border">
                             <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
