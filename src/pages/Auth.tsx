@@ -674,6 +674,30 @@ const Auth = () => {
         </div>
       </div>
 
+      {/* Public Developer & Support Footer (SEO & Trust) */}
+      <footer className="relative z-10 w-full max-w-6xl mx-auto mt-8 pt-4 pb-6 px-4 border-t border-border/40 text-center text-[11px] text-muted-foreground space-y-1">
+        <p>
+          Developed &amp; Managed by{" "}
+          <a
+            href="https://shakyamahesh.com.np"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-foreground hover:text-primary underline underline-offset-2"
+          >
+            Mahesh Shakya
+          </a>
+          {" "}· Lagankhel, Lalitpur, Nepal
+        </p>
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5">
+          <a href="tel:+977015430967" className="hover:text-primary">Tel: 01-5430967</a>
+          <span>·</span>
+          <a href="https://wa.me/9779851180556" target="_blank" rel="noopener noreferrer" className="hover:text-primary">WhatsApp: +977-9851180556</a>
+          <span>·</span>
+          <span>Daily: 7:00 AM – 8:00 PM NPT</span>
+        </p>
+        <p className="text-[10px] opacity-70">© 2026 KhataPlus POS &amp; Accounting · Built in Nepal</p>
+      </footer>
+
       {/* Reusable Install App Modal */}
       <InstallAppModal open={installModalOpen} onOpenChange={setInstallModalOpen} />
 
