@@ -144,13 +144,16 @@ export const printHTML = (title: string, bodyHtml: string, options: PrintOptions
 
     .a4-table-box {
       border: 2px solid #000;
-      min-height: 360px;
+      min-height: 470px;
       display: flex;
       flex-direction: column;
       margin-bottom: 0px;
       box-sizing: border-box;
       width: 100%;
       overflow: hidden;
+    }
+    .a4-container.a4-with-logo .a4-table-box {
+      min-height: 360px;
     }
     table.a4-tax-table {
       width: 100%;
@@ -294,12 +297,15 @@ export const printHTML = (title: string, bodyHtml: string, options: PrintOptions
       grid-template-columns: 1fr 1fr 1fr 1fr;
       gap: 16px;
       text-align: center;
-      margin-top: 22px; /* Keeps signatures comfortably on 1 A4 page even with Logo + Footer Note */
+      margin-top: 38px; /* Clean standard spacing right under E.O.&E. */
       page-break-inside: avoid;
       font-size: 11.5px;
       font-weight: 700;
       width: 100%;
       box-sizing: border-box;
+    }
+    .a4-container.a4-with-logo .a4-sign-grid {
+      margin-top: 22px; /* Keeps signatures comfortably on 1 A4 page when Logo is shown */
     }
     .a4-sign-line {
       border-top: 2px solid #000;

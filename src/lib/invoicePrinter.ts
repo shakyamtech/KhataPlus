@@ -255,7 +255,7 @@ export const printSaleInvoice = (data: SaleInvoiceData) => {
       : `<tr class="a4-item-row"><td colspan="${hasHsCode ? 7 : 6}" style="text-align:center; padding:16px; color:#6b7280;">General Sale</td></tr>`;
 
     body = `
-      <div class="a4-container"${fontFamilyCss ? ` style="font-family:${fontFamilyCss};"` : ""}>
+      <div class="a4-container${showLogo ? " a4-with-logo" : ""}"${fontFamilyCss ? ` style="font-family:${fontFamilyCss};"` : ""}>
         ${a4HeaderHtml}
 
         <div class="a4-top-meta">
