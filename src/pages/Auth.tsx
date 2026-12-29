@@ -337,7 +337,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-hero animate-bg-shift p-4 relative overflow-hidden font-sans">
+    <div className="min-h-screen w-full flex flex-col items-center justify-center bg-gradient-hero animate-bg-shift p-4 relative overflow-hidden font-sans">
       
       {/* Noise filter to prevent banding on Auth page only */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.02] dark:opacity-[0.035] z-0" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E\")" }} />
@@ -675,7 +675,7 @@ const Auth = () => {
       </div>
 
       {/* Public Developer & Support Footer (SEO & Trust) */}
-      <footer className="relative z-10 w-full max-w-6xl mx-auto mt-8 pt-4 pb-6 px-4 border-t border-border/40 text-center text-[11px] text-muted-foreground space-y-1">
+      <footer className="relative z-10 w-full max-w-6xl mx-auto mt-6 pt-3 pb-2 px-4 border-t border-border/40 text-center text-[11px] text-muted-foreground space-y-1">
         <p>
           Developed &amp; Managed by{" "}
           <a
